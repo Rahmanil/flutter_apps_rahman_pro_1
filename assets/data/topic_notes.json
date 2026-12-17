@@ -1,0 +1,1104 @@
+{
+ "course": "QNR 2043 Orientalism",
+ "topics": [
+  {
+   "id": 1,
+   "units": "Unit 1",
+   "title": "Orientalism and Muslim’s Perspective",
+   "slides": [
+    {
+     "type": "cover",
+     "summary": "What ‘Orientalism’ means, how Edward Said redefined it, and the five factors that drove the West to study the East.",
+     "inThisTopic": [
+      "Meaning of Orient & orientalist",
+      "Edward Said’s 3 key features",
+      "al-Sibāʿī’s 5 factors"
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Definition",
+     "title": "What is an Orientalist?",
+     "points": [
+      "**Orient** literally means ‘east’. An **orientalist** is a researcher of eastern matters — one who studies or seeks the Orient.",
+      "Oxford English Dictionary: **Edward Holdworth** first used the term in *Remarks and Dissertations on Virgil*.",
+      "In **1769** it was also used in French by **Johann Gottfried Herder** (*Journal meiner Reise im Jahr*).",
+      "**Hauser**: the focal parameters of orientalist work are **language, culture and religious matters**."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Edward Said · 1978",
+     "title": "Orientalism as Domination",
+     "points": [
+      "**Edward Said**, professor at **Columbia University**, wrote *Orientalism* (1978).",
+      "Orientalism = western studies made **to support colonialism**; a mechanism to dominate and spread erroneous, discriminatory images.",
+      "His conclusion came from analysing **English and French** orientalist works of the **18th century**."
+     ],
+     "note": {
+      "label": "Said’s 3 interdependent features",
+      "text": "(a) an **academic discipline**; (b) a **style of thought** based on an ontological & epistemological distinction between ‘the Orient’ and ‘the Occident’; (c) a **Western style for dominating, restructuring and having authority over the Orient**."
+     }
+    },
+    {
+     "type": "points",
+     "kicker": "Muslim response",
+     "title": "Muṣṭafā al-Sibāʿī",
+     "points": [
+      "Said’s idea was not new — it echoes an earlier **Muslim reaction** to western colonial discourse.",
+      "**Muṣṭafā al-Sibāʿī** was among the first to respond: *al-Sunna wa makānatuhā* (**1949**) and *al-Istishrāq wa al-Mustashriqūn* (**1969**).",
+      "He named **five factors** behind orientalist research: **Religious, Colonialism, Economic, Political, Academic**."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Factors 1 & 2",
+     "title": "Religion and Colonialism",
+     "points": [
+      "**1. Religious** — ranked as the *main* factor. Pioneers were priests or church-linked: **Jerbert (999)**, **Pierrela Aénéré (1156)**, **Gérrad de Grémone (1187)**.",
+      "**Waardenburg** supports this: the Roman church — **Cluniacs, Benedictines, Dominicans, Franciscans** — drove research on Islam.",
+      "**2. Colonialism** — after **total failure in the Crusades**, the West studied the East to find ways to conquer it. (al-Sibāʿī gave **no further example**.)",
+      "Examples: *Description de l’Egypte* (1809–1822, under **Napoleon**); **Snouck Hurgronje** as religious adviser; **Asiatic Society of Bengal** (1784, Sir William Jones, Calcutta); **Royal Asiatic Society** (London, 1823); **Batavian Society** (Jakarta, 1778)."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Factors 3, 4 & 5",
+     "title": "Economy, Politics, Academia",
+     "points": [
+      "**3. Economic** — widen business empires and take resources cheaply (al-Sibāʿī gave no examples). **Lockman**: Chairs of Arabic at **Oxford & Cambridge** funded by British traders. **Waardenburg**: Ottoman success (mid-16th c.) and trade with **Istanbul, Smyrna, Levant**; **École spéciale des langues orientales** (Paris, **1795**) trained French ambassadors.",
+      "**4. Political** — Said: domination under the pretext of ‘**modernisation**’. Every western embassy learned the local language, culture and politics while spreading western influence. Textual studies, **originally for historical values & historiography**, became a tool to read local thinking; letters to **Umayyad caliphs** needed translators.",
+      "**5. Academic** — genuine intellectual interest in eastern culture, language and religion; many works benefit both East and West."
+     ]
+    },
+    {
+     "type": "recap",
+     "title": "Quick Recall",
+     "facts": [
+      [
+       "Orient means",
+       "East"
+      ],
+      [
+       "Orientalism (book) by",
+       "Edward Said, 1978"
+      ],
+      [
+       "Said analysed works from",
+       "English & French, 18th c."
+      ],
+      [
+       "First Muslim responder",
+       "Muṣṭafā al-Sibāʿī"
+      ],
+      [
+       "Main factor (al-Sibāʿī)",
+       "Religious"
+      ],
+      [
+       "Paris oriental school",
+       "1795"
+      ]
+     ],
+     "keywords": [
+      "Orient",
+      "Occident",
+      "Colonialism",
+      "Waardenburg",
+      "Lockman",
+      "Hauser"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "units": "Unit 2",
+   "title": "Criticism on the Qur’ān: A Historical Overview",
+   "slides": [
+    {
+     "type": "cover",
+     "summary": "The earliest criticism of the Qur’ān — from the Quraysh to Christian writers of the Umayyad era.",
+     "inThisTopic": [
+      "Quraysh’s objections",
+      "John of Damascus",
+      "Leo III – ʿUmar II letters"
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "The first audience",
+     "title": "Criticism by the Quraysh",
+     "points": [
+      "The Quraysh put **psychological and physical** pressure on the Prophet. **Fred Donner** lists testimonies from the Qur’ān itself:",
+      "**1.** They doubted **life after death** (e.g. 23:82, 36:78, 17:49).",
+      "**2.** They rejected that **pagan ancestors end up in hell** — an insult to their **noble lineage** (7:173, 43:21–24).",
+      "**3. Claude Gilliot**: they claimed **informants** taught Muḥammad (16:103).",
+      "**4.** The Qur’ān criticised their **reluctance to use wealth for the poor** (68:17–33), provoking a negative reaction."
+     ],
+     "note": {
+      "label": "Khulafā’ al-Rāshidūn era",
+      "text": "Few critical works — **ʿUmar ibn al-Khaṭṭāb prohibited non-Muslims from studying the Qur’ān**."
+     }
+    },
+    {
+     "type": "points",
+     "kicker": "d. 754",
+     "title": "John of Damascus",
+     "points": [
+      "**Sahas**: he held an administrative post in the Umayyad court — **financial administration** under **ʿAbd al-Malik** and probably **al-Walīd I**.",
+      "**Glei**: left after **ʿUmar ibn ʿAbd al-ʿAzīz** barred non-Muslims from top posts.",
+      "Retreated to a monastery at **Mār Saba near Jerusalem**; wrote *Pēgē gnōseōs* (Source of Knowledge).",
+      "Its section *De Haeresibus* (heresies), **chapter 100**, attacks Islam (c. 734 AD)."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "De Haeresibus",
+     "title": "John’s Criticisms",
+     "points": [
+      "Islam is a **Christian heresy**, forerunner of the Antichrist; Muḥammad was influenced by an **Arian monk**.",
+      "**No prior prophecy** and **no witness** to his prophethood; revelation came only in **dreams**.",
+      "Muslims are blasphemous too — they pray towards the **Kaʿbah and black stone**.",
+      "Attacked **marriage law** (four wives) and cited a sūrah ‘**The She-Camel of God**’ — not in the Qur’ān (likely a popular legend).",
+      "Attacked the Prophet’s character over his marriage to **Zaynab bint Jaḥsh**."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Byzantine Emperor vs Umayyad Caliph",
+     "title": "Letters of Leo III & ʿUmar II",
+     "points": [
+      "**Leo III** (r. 717–741) ↔ **ʿUmar b. ʿAbd al-ʿAzīz** (r. 717–720).",
+      "Found among manuscripts at **St Catherine’s Monastery, Mount Sinai** (155 manuscripts recorded in 1985). Written in **kūfī-naskhī** — a 9th-century copy.",
+      "Original language disputed: **Armenian** (Gerö) or **Greek** (Mahé); the dispute is recorded in the history of **Ghewond**.",
+      "**Seven pages** show an early Muslim–Christian theological dispute — an apology for Christology."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Leo III’s arguments",
+     "title": "Inside the Letters",
+     "points": [
+      "Adam was a sinner whose sin was overcome by Jesus’s incarnation.",
+      "Defended incarnation (*tajassud*) with the **sun analogy** — in heaven, yet its light reaches small rooms on earth. Used Q 2:30, 4:171, 3:47.",
+      "Compared the **cross** to the **Kaʿbah**; **Greenwood**: claimed the Qur’ān was written by **ʿUmar, ʿAlī and Salmān al-Fārisī**.",
+      "**Corrie Block**: Leo rejected *taḥrīf* — the Bible exists in **12 languages**, so how could all be altered? He reversed the charge: the **Qur’ān** is corrupted — and asked how **violence and military campaigns** could be a ‘Way of God’."
+     ]
+    },
+    {
+     "type": "recap",
+     "title": "Quick Recall",
+     "facts": [
+      [
+       "Earliest critics",
+       "The Quraysh"
+      ],
+      [
+       "Banned non-Muslims studying Qur’ān",
+       "ʿUmar ibn al-Khaṭṭāb"
+      ],
+      [
+       "John of Damascus retreat",
+       "Mār Saba, near Jerusalem"
+      ],
+      [
+       "John’s anti-Islam chapter",
+       "De Haeresibus, ch. 100"
+      ],
+      [
+       "Leo III letters found at",
+       "St Catherine, Mount Sinai"
+      ],
+      [
+       "Leo’s analogy for incarnation",
+       "The sun"
+      ]
+     ],
+     "keywords": [
+      "Fred Donner",
+      "Gilliot",
+      "Arian monk",
+      "Glei",
+      "Corrie Block",
+      "taḥrīf"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "units": "Units 3–5",
+   "title": "Criticism During the Abbasid’s Era",
+   "slides": [
+    {
+     "type": "cover",
+     "summary": "Christian polemics under the Abbasids, and how they became the framework for modern orientalist criticism.",
+     "inThisTopic": [
+      "Al-Kindī, Timothy I, al-Ṭabarānī",
+      "Abū Qurrah, Abū Rāʾiṭa, ʿAmmār",
+      "Framework for modern criticism"
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Context",
+     "title": "Why the Abbasid Era?",
+     "points": [
+      "The **liberal Abbasid court** encouraged intellectual discourse — even on sensitive topics like the Qur’ān and Muḥammad.",
+      "Muslim territory expanded **beyond the Roman and Persian empires**, drawing non-Muslims to study Islam.",
+      "**Abū Nūḥ al-Anbārī** (Nestorian, 3rd/9th c.) wrote *Tafnīd al-Qur’ān* (**Rejection or Opposition** of the Qur’ān) — **no longer extant** (Mark Swanson), recorded in the **Catalogue of ʿAbdīshūʿ of Nisibis**."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "c. 820",
+     "title": "Risālat al-Kindī",
+     "points": [
+      "Letters under **pseudonyms**: the Muslim **ʿAbdullāh b. Ismāʿīl al-Hāshimī** invites his Christian friend **ʿAbd al-Masīḥ al-Kindī** to Islam; al-Kindī replies with criticisms.",
+      "Claims: Qur’ān drawn from **Christian teaching**; monk **Sergius** inspired it; after him **ʿAbdallāh b. Salām** and **Kaʿb al-Aḥbār**.",
+      "Attacks the Prophet’s character; calls him a **false prophet** and the Qur’ān a law **inspired by the devil**.",
+      "Date: **Muir** ≈ 215/830; **Massignon** later (mentions al-Ṭabarī).",
+      "Translated into **Latin (1142–3)** on **Peter the Venerable’s** (d. 1156) recommendation; part of the ***Corpus Toletanum***. Later analysed by **Vincent of Beauvais** (d. ca. 1264), **Theodor Bibliander** (Qur’ān edition, 1543), Dionysius Carthusianus and Nicholas of Cusa."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Debates",
+     "title": "Timothy I & Ibrāhīm al-Ṭabarānī",
+     "points": [
+      "**Timothy I** (d. 823) — Catholicos-Patriarch of the East-Syrian church; his letters studied by **Heimgartner**. **Letter 59** records a **two-day debate with Caliph al-Mahdī in Baghdad (782/83)**.",
+      "Timothy: Muḥammad was **not a prophet** but a good teacher; the Qur’ān lacks marks of revelation yet ‘supports’ the **Trinity** — the *ḥurūf muqaṭṭaʿah* and divine ‘**We**’; **4:171** as *locus classicus* (also 19:17, 21:91); debated **al-ṣamad**.",
+      "**Ibrāhīm al-Ṭabarānī** (Melkite monk), c. 820, before governor **ʿAbd al-Raḥmān al-Hāshimī**: used a **Shīʿah claim that Jibrīl erred**; said companions and **al-Ḥajjāj** wrote the Qur’ān, then attacked their reputations."
+     ]
+    },
+    {
+     "type": "people",
+     "kicker": "More Christian apologists",
+     "title": "Key Figures",
+     "people": [
+      [
+       "Theodore Abū Qurrah",
+       "Never wrote ‘Islam/Muslim’ in Arabic — ‘those who claim a book sent down’; in Greek: ‘Saracens, Hagarenes’. Altered sūrah al-Ikhlāṣ: *al-ṣamad* = ‘**barren-built**’ (Lamoreaux). **Swanson**: the Qur’ān was not yet ‘final’."
+      ],
+      [
+       "Ḥabīb ibn Khidma Abū Rāʾiṭa al-Takrītī (d. 830)",
+       "God in the Qur’ān is ‘**indecisive**’ — *laʿallahu*, *ʿasā* (20:44, 60:7, 5:116)."
+      ],
+      [
+       "ʿAmmār al-Baṣrī (d. c. 850)",
+       "*Kitāb al-burhān* & *Kitāb al-masāʾil wa-l-ajwiba* (answered by **Abū al-Hudhayl al-ʿAllāf**). **Six marks of a false scripture**; **no miracles** (17:59, 6:109)."
+      ],
+      [
+       "Eulogius of Córdoba (d. 859)",
+       "Defended **49 martyrs** (*Liber apologeticus martyrum*); *Istoria de Mahomet*: married Khadījah for **financial gain**."
+      ],
+      [
+       "Niketas of Byzantium (d. 886)",
+       "Vat. gr. 681, **30 chapters**. Qur’ān ‘disorganised’; *al-ṣamad* = ***holosphyros*** (completely round)."
+      ]
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Unit 5 · d. 246/860",
+     "title": "Nonnus (Nānā) of Nisibis",
+     "points": [
+      "Syrian-Orthodox theologian, archdeacon of Nisibis, **protégé of Abū Rāʾiṭa**. Wrote a ***tafsīr*** of the Gospel of John in Arabic.",
+      "**Abū Yaʿqūb al-Qirqisānī** praised him; the Jewish philosopher **Dāwūd ibn Marwān al-Muqammaṣ** converted to Christianity under his influence.",
+      "With Abū Rāʾiṭa and **Theodore Abū Qurrah** — Syriac-speaking scholars fluent in Arabic.",
+      "*The Apologetic Treatise* (Block): **existence of God**, **trinitarian monotheism**, **incarnation**.",
+      "**Did not openly criticise** the Prophet or Qur’ān; accepted most Qur’ānic teaching on Christ but **rejected its paradise**; used 4:171; called Muslims ‘**the new pagans**’ (*ḥanpē* → *ḥanīfiyyah*)."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Units 4–5 · Analysis",
+     "title": "Framework for Modern Criticism",
+     "points": [
+      "Umayyad & Abbasid polemics created **six main themes** that became the **framework** for orientalist criticism of the Prophet and the Qur’ān.",
+      "Modern writers still cite them: **Judeth Karen & Yehuda Nevo** use **John of Damascus** to argue the Qur’ān was not canonised in the 8th century; **Ibn Warraq** reuses **al-Kindī** (Qur’ān = work of many writers).",
+      "New tools now extend these themes: **carbon dating, archaeology and numismatics**."
+     ]
+    },
+    {
+     "type": "recap",
+     "title": "Quick Recall",
+     "facts": [
+      [
+       "Al-Kindī Latin translation",
+       "1142–3, Corpus Toletanum"
+      ],
+      [
+       "Timothy I debated",
+       "Caliph al-Mahdī, Baghdad"
+      ],
+      [
+       "‘Barren-built’ mistranslation",
+       "Theodore Abū Qurrah"
+      ],
+      [
+       "Six marks of false scripture",
+       "ʿAmmār al-Baṣrī"
+      ],
+      [
+       "‘Holosphyros’",
+       "Niketas of Byzantium"
+      ],
+      [
+       "Córdoba martyrs",
+       "Eulogius, 49 martyrs"
+      ]
+     ],
+     "keywords": [
+      "Sergius",
+      "Peter the Venerable",
+      "Letter 59",
+      "al-ṣamad",
+      "4:171",
+      "Ibn Warraq"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "units": "Units 6–8",
+   "title": "The Process of Collection & Codification",
+   "slides": [
+    {
+     "type": "cover",
+     "summary": "Orientalist claims that the Qur’ān is incomplete — and how Muslim scholars answered each one.",
+     "inThisTopic": [
+      "Abū Bakr & ʿUthmān’s compilation",
+      "‘Missing’ & ‘omitted’ verses",
+      "Added words & textual change"
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Muslim consensus",
+     "title": "How the Qur’ān Was Compiled",
+     "points": [
+      "Collection began in the **Prophet’s lifetime**; he told scribes where verses go.",
+      "**Abū Bakr** — after many *qurrāʾ* were martyred at **Yamāmah**, **ʿUmar** urged a written collection; Abū Bakr was **at first reluctant**, then appointed **Zayd ibn Thābit**, gathering from **palm stalks, thin white stones and men’s memories**.",
+      "**ʿUthmān** — **Ḥudhayfah** reported recitation disputes (Iraq vs Shām) among troops in **Azerbaijan & Armenia**; one official muṣḥaf (**Muṣḥaf ʿUthmānī**) was produced.",
+      "Orientalist view (**John Gilchrist**): ‘**The Muṣḥaf is incomplete**’ — compiled by fallible humans."
+     ]
+    },
+    {
+     "type": "versus",
+     "title": "Claims & Responses (1)",
+     "rows": [
+      [
+       "Zayd found the last verses of al-Tawbah only with **Khuzaymah**; he said *faqadtu* (‘I lost’) for 33:23 — so verses were lost and *tawātur* broken.",
+       "**Memorised by many**; Zayd sought the **written record** (Ibn Ḥajar: memory **and** writing)."
+      ],
+      [
+       "**Ibn Masʿūd** objected to Zayd’s appointment (Jeffery, Ibn Warraq); Kufans preferred his muṣḥaf.",
+       "Words of **frustration**; he later **praised Zayd**. Abū Bakr chose Zayd: young, intelligent, a **scribe of revelation**."
+      ],
+      [
+       "Al-Fātiḥah & al-Muʿawwidhatayn missing from Ibn Masʿūd’s muṣḥaf (**Jeffery**).",
+       "**Ibn Ḥazm**: report is fake — the recitation of **ʿĀṣim** via **Zirr** from Ibn Masʿūd includes them. **Ibn Qutaybah**: widely memorised, no need to write."
+      ]
+     ]
+    },
+    {
+     "type": "versus",
+     "title": "Claims & Responses (2)",
+     "rows": [
+      [
+       "Sūrahs **al-Ḥafd & al-Khalʿ** in Ubay’s muṣḥaf (**Gilchrist**).",
+       "Only ***qunūt*** prayers (Ṣalāḥ al-Khālidī); *āḥād*, not *mutawātir*; **abrogated** (al-Suyūṭī)."
+      ],
+      [
+       "**Ibn ʿUmar**: ‘much of the Qur’ān has gone’. **ʿĀʾishah**: al-Aḥzāb had 200 verses. **Ubay**: stoning verse.",
+       "All refer to ***naskh*** (abrogation). **Ibn ʿAbbās**: the Prophet left nothing out — all is ‘between the two covers’."
+      ],
+      [
+       "A **goat ate** the pages of verses under ʿĀʾishah’s bed (**William Graham**, Ibn Mājah).",
+       "Verses were **already abrogated** (Ibn al-Jawzī); narration confused by **Ibn Isḥāq**."
+      ]
+     ]
+    },
+    {
+     "type": "versus",
+     "title": "Claims & Responses (3)",
+     "rows": [
+      [
+       "ʿĀʾishah’s muṣḥaf adds ‘***wa ṣalāt al-ʿaṣr***’ to 2:238 — words omitted under ʿUthmān.",
+       "Companions wrote **explanatory notes**; a *qirāʾah shādhdhah* (Abū ʿUbayd); or **abrogated** (al-Barāʾ ibn ʿĀzib)."
+      ],
+      [
+       "‘**al-Ḥanīfiyyah**’ was replaced by ‘Islam’ (Gilchrist, citing Nöldeke & Jeffery).",
+       "Gilchrist is **inconsistent** — first blames ʿUthmān, then the Prophet. The report is **not mutawātir**; the word was **abrogated** (Abū Shahbah, al-Suyūṭī)."
+      ]
+     ],
+     "note": {
+      "label": "Conclusion",
+      "text": "Companions’ muṣḥafs held **tafsīr notes, duʿā and mnemonic notes** — not all of it was Qur’ān. Orientalists use Muslim sources but give **problematic alternative readings**."
+     }
+    },
+    {
+     "type": "points",
+     "kicker": "Details to remember",
+     "title": "Names, Dates & Terms",
+     "points": [
+      "***Rasm al-Qur’ān*** — the codification process begun by **ʿUthmān**. Abū Bakr’s *ṣuḥuf* were kept by **ʿUmar**, then **Ḥafṣah bint ʿUmar**.",
+      "**Shnizer**: Kufans preferred **Ibn Masʿūd’s** muṣḥaf. Jeffery’s ‘missing sūrahs’ claim rests on ***argumento e-silento***.",
+      "**Ibn ʿUmar**’s words come via **al-Qāsim ibn Sallām** — recorded to show ***naskh***. Ibn ʿUmar defended the Qur’ān when **al-Ḥajjāj** accused Ibn al-Zubayr of changing it (Q 10:64).",
+      "**al-Bukhārī** included Ibn ʿAbbās’s report to refute **Shīʿah Rāfiḍah** claims that verses on **ʿAlī** were removed — claims spread from the **3rd century** of Islam.",
+      "Breastfeeding verse: **ten → five** feedings, abrogated (Muslim).",
+      "Goat ḥadīth discussed by **al-Bāqillānī (d. 403H)** and **Ibn al-Jawzī (d. 597H)**."
+     ]
+    },
+    {
+     "type": "recap",
+     "title": "Quick Recall",
+     "facts": [
+      [
+       "Battle that triggered collection",
+       "Yamāmah"
+      ],
+      [
+       "Leader of compilation",
+       "Zayd ibn Thābit"
+      ],
+      [
+       "Advised ʿUthmān to unify",
+       "Ḥudhayfah ibn al-Yamān"
+      ],
+      [
+       "‘The Muṣḥaf is incomplete’",
+       "John Gilchrist"
+      ],
+      [
+       "Goat narration used by",
+       "William A. Graham"
+      ],
+      [
+       "Key Muslim concept",
+       "Naskh (abrogation)"
+      ]
+     ],
+     "keywords": [
+      "Khuzaymah",
+      "tawātur",
+      "Ibn Masʿūd",
+      "Ubay ibn Kaʿb",
+      "qunūt",
+      "qirāʾah shādhdhah"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "units": "Units 9–10",
+   "title": "Foreign Theological Influence in the Qur’ān",
+   "slides": [
+    {
+     "type": "cover",
+     "summary": "The claim that the Qur’ān is a product of Jewish and Christian teaching, the ‘informants’, and the Muslim reply.",
+     "inThisTopic": [
+      "Theory of influence",
+      "The ‘informants’",
+      "Similarity ≠ influence"
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Unit 9",
+     "title": "The Idea of Influence",
+     "points": [
+      "Orientalists call the Qur’ān a ***gemeindeprodukt*** — a **community product of Christianity and Judaism**.",
+      "**Jewish influence**: **Abraham Geiger** — ‘mainly formative Jewish influence’ (*Judaism and Islam*); **C. C. Torrey**, a century later, developed it (*The Jewish Foundations of Islam*); **Crone & Cook** (*Hagarism*, ‘Judeo-Hagarism’) — argued against by their master **John Wansbrough**.",
+      "**Christian influence**: **Tor Andrae** (1923–1925) — **Nestorians of Yemen, Monophysites of Ethiopia, Syrian pietism**; **Günter Lüling** (1974) — Christian **strophic hymns**, the Prophet left an Ebionite-type sect; **Roberto Totolli** — a mere ‘**restoration**’.",
+      "**Theodor Nöldeke**: the Qur’ān’s **Joseph (Yūsuf)** story is discrepant with Genesis — loose ideas, awkward syntax."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Informant theory",
+     "title": "‘Someone Taught Him’",
+     "points": [
+      "*Locus classicus*: **al-Furqān 25:4–5** — the Quraysh said ‘other people assisted him… legends of the ancients’.",
+      "Also **al-Naḥl 16:103** — ‘only a human being teaches him’; the Qur’ān replies it is **clear Arabic**.",
+      "**Claude Gilliot**: these verses are the essence of the informant theory — the stories were not new to the Quraysh."
+     ]
+    },
+    {
+     "type": "people",
+     "kicker": "Unit 10",
+     "title": "The Alleged ‘Informants’",
+     "people": [
+      [
+       "Waraqah ibn Nawfal",
+       "**Joseph Azzi (2001)**: an **Ebionite** mentor. Claims: **monogamy** (only Khadījah), the **pause in revelation** after his death, ‘**Quddūs!**’ (Isaiah 6:3), ablution."
+      ],
+      [
+       "Abū Fukayhah Yasār",
+       "Slave seen with the Prophet by **al-Naḍr b. al-Ḥārith** (source: **Muqātil b. Sulaimān**). Gilliot: a Jew fluent in Greek — basis for **Luxenberg & Jeffery**’s foreign-word theory."
+      ],
+      [
+       "Jabr",
+       "Christian slave met at **Marwah**; **Thomas Hughes**: Prophet heard him read the Bible; said to have taught Khadījah (**al-Rāzī**)."
+      ],
+      [
+       "ʿAddās · Ibnu Qumṭa",
+       "ʿAddās brought **grapes** after **Ṭāʾif**; Ibnu Qumṭa — Christian slave (al-Wāqidī, **Mingana**)."
+      ],
+      [
+       "Ṣafiyyah & Māriyah",
+       "Māriyah was a gift from **Muqawqis** of Egypt. **Tisdall**: she taught the **date-palm** story of Maryam (Gospel of Infancy)."
+      ]
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Muslim response",
+     "title": "Similarity ≠ Influence",
+     "points": [
+      "**Jabal Buaben**: if both books come from **one source (God)**, why could He not reveal similar stories to Muḥammad?",
+      "The Qur’ān **contradicts** the Bible on key facts:",
+      "**Noah** — Bible: he got drunk; Qur’ān: his **son refused the ark** (Hūd 42–43).",
+      "**Sacrifice** — Bible: Isaac; Qur’ān: **Ishmael**.",
+      "**Lot, Jacob, David** — Bible stories of incest, deceit, wrestling God and adultery are **absent** — the Qur’ān **dignifies the prophets**."
+     ],
+     "note": {
+      "label": "Conclusion",
+      "text": "Influence claims are only **possibilities**. The ‘evidence’ came from the **Quraysh — the Prophet’s enemies**."
+     }
+    },
+    {
+     "type": "recap",
+     "title": "Quick Recall",
+     "facts": [
+      [
+       "‘Gemeindeprodukt’ means",
+       "Community product"
+      ],
+      [
+       "Tor Andrae’s 3 traditions",
+       "Nestorian, Monophysite, Syrian"
+      ],
+      [
+       "Informant locus classicus",
+       "al-Furqān 25:4–5"
+      ],
+      [
+       "Waraqah as Ebionite mentor",
+       "Joseph Azzi"
+      ],
+      [
+       "Māriyah informant claim",
+       "St Clair Tisdall"
+      ],
+      [
+       "Sacrificed son (Qur’ān)",
+       "Ishmael"
+      ]
+     ],
+     "keywords": [
+      "Geiger",
+      "Torrey",
+      "Lüling",
+      "Totolli",
+      "Nöldeke",
+      "Gilliot"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "units": "Unit 11",
+   "title": "Linguistic Obscurity in the Qur’ān",
+   "slides": [
+    {
+     "type": "cover",
+     "summary": "‘Foreign words’ and ambiguous terms in the Qur’ān — orientalist claims and classical Muslim answers.",
+     "inThisTopic": [
+      "Carter’s 5 ambiguities",
+      "Jeffery’s 322 foreign words",
+      "Muslim scholars’ views"
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Michael Carter",
+     "title": "Five Linguistic Ambiguities",
+     "points": [
+      "**1.** The **mysterious letters** opening **29 sūrahs**.",
+      "**2.** *Mutashābihāt* — ambiguous verses (Āl ʿImrān).",
+      "**3.** *Gharīb* — strange expressions.",
+      "**4.** **Variant readings** affecting meaning.",
+      "**5.** **Foreign words** (*aʿjamī*).",
+      "**Andrew Rippin** listed **9 verses** where the Qur’ān says it is clear Arabic (*mubīn*)."
+     ],
+     "note": {
+      "label": "Early Muslim voices used by orientalists",
+      "text": "**Saʿīd b. Jubayr**: ‘no language on earth’ is absent from the Qur’ān; also **Abū Maysarah** and **al-Ḍaḥḥāk** (cited by Gilliot & Larcher). **Versteegh** listed non-Arabic words from **Muqātil**’s tafsīr."
+     }
+    },
+    {
+     "type": "points",
+     "kicker": "Arthur Jeffery · 1938",
+     "title": "The Foreign Vocabulary",
+     "points": [
+      "*The Foreign Vocabulary of the Qur’ān* lists **322 words** of non-Arabic origin.",
+      "Relies on **al-Suyūṭī**’s list of **11 languages** (Ethiopic, Persian, Greek, Indian, **Syriac**, Hebrew, Nabataean, Coptic, Turkish, Zanjī, Berber).",
+      "**Syriac** = ‘undoubtedly the most copious source of loaned words’.",
+      "Gateways: **Umm Ayman & Bilāl** (Ethiopic), Byzantine contacts (**Imruʾ al-Qays**), Syrian trade, **Baḥīrā**, **Quss** of Najrān at ʿUkāẓ.",
+      "**Zammit**: **256** nouns/adjectives, **75%** from NW Semitic; **66** proper names, **80%** NW Semitic."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Carter’s 4 categories",
+     "title": "Types of ‘Foreign’ Words",
+     "points": [
+      "**1. No Arabic root** — *istabraq* (silk), *zanjabīl* (ginger), *firdaws*, *namāriq*.",
+      "**2. Arabic root, different meaning** — *bāraka*, *subḥān*, *ṣawāmiʿ*, *fāṭir*.",
+      "**3. Theologically developed** — *nūr*, *kalimah* (logos), e.g. 4:171.",
+      "**4. Defy explanation** — *abābīl* (Sprengel: smallpox), *qaswarah*."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Ambiguous words",
+     "title": "al-Kawthar & al-Raqīm",
+     "points": [
+      "***al-Kawthar*** (a *hapax legomenon*) — **al-Qurṭubī** records **17** meanings, **Ibn al-Naqīb** **26** (cited by Gilliot).",
+      "**Luxenberg**’s Syro-Aramaic reading: *al-kawthar* = ‘**consistency**’, *al-abtar* = ‘**defeated / lost**’; links the sūrah to **1 Peter 5:8–9**. Hadith (Ibn Kathīr, Aḥmad): a **river in Paradise**.",
+      "***al-Raqīm*** (al-Kahf) — book, inscription, stone, dog…; **Paret**: inscription; **Blachère & Bell**: a place; **Bellamy**: copy error for ***al-ruqūd*** (sleep); **Jeffery**: Greek place-name.",
+      "**Sidney Griffith**: ‘inscription’ — from the Syriac **Youths of Ephesus** (Jacob of Serugh); Emperor **Theodosius II (408–450)** found it in the cave."
+     ]
+    },
+    {
+     "type": "people",
+     "kicker": "Muslim scholars’ reaction",
+     "title": "Four Positions",
+     "people": [
+      [
+       "Abū ʿUbaydah (d. 209)",
+       "**Totally rejected** foreign words — saying so is a grave claim."
+      ],
+      [
+       "al-Shāfiʿī (d. 204)",
+       "All Arabic — no Arab mastered Arabic more than the Prophet; a word unknown to one tribe is known to another."
+      ],
+      [
+       "Abū ʿUbayd al-Qāsim (d. 224)",
+       "Foreign in origin but **arabised (*muʿarrab*)** before revelation — the **majority view** (Carter)."
+      ],
+      [
+       "al-Ṭabarī (d. 310)",
+       "**Coincidence** — same words shared by different peoples. al-Suyūṭī leans to this view."
+      ],
+      [
+       "al-Juwaynī & al-Jāḥiẓ",
+       "Foreign words add rich connotation (*istabraq* for Paradise) and **raise the linguistic level**."
+      ]
+     ]
+    },
+    {
+     "type": "recap",
+     "title": "Quick Recall",
+     "facts": [
+      [
+       "Sūrahs with mysterious letters",
+       "29"
+      ],
+      [
+       "Jeffery’s foreign word count",
+       "322"
+      ],
+      [
+       "Most copious source (Jeffery)",
+       "Syriac"
+      ],
+      [
+       "Rippin’s ‘clear Arabic’ verses",
+       "9"
+      ],
+      [
+       "Majority Muslim view",
+       "Arabised (muʿarrab)"
+      ],
+      [
+       "Carter’s conclusion",
+       "West must give concrete evidence"
+      ]
+     ],
+     "keywords": [
+      "mubīn",
+      "Zammit",
+      "Luxenberg",
+      "al-Kawthar",
+      "al-Raqīm",
+      "Sprachgefühl"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "units": "Unit 12",
+   "title": "Crystallization of the Qur’ān & Wansbrough’s Theory",
+   "slides": [
+    {
+     "type": "cover",
+     "summary": "The revisionist claim that the Qur’ān took shape late and outside Arabia — and why scholars reject it.",
+     "inThisTopic": [
+      "Wansbrough’s prophetic logia",
+      "Nevo’s archaeology",
+      "Scholarly critique"
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "John Wansbrough",
+     "title": "Late Crystallization",
+     "points": [
+      "Works: *Qur’anic Studies* and *The Sectarian Milieu*.",
+      "Method: **literary analysis** — allegorical presentation, referential style, **composite nature**.",
+      "Conclusion: the Qur’ān crystallised **no earlier than the 3rd/9th century**, **outside Arabia**; neither Qur’ān nor Islam came from Muḥammad.",
+      "Pre-canonical material = ‘**prophetic logia**’, formed in a **sectarian milieu** (Jews & Christians) in the **Fertile Crescent**; **no ur-text**."
+     ],
+     "note": {
+      "label": "‘Prophetic logia’ read differently",
+      "text": "**Berg**: uncoordinated pericopes · **Donner**: hadith · **Reynolds**: homiletic sayings."
+     }
+    },
+    {
+     "type": "versus",
+     "title": "Argument from Silence",
+     "rows": [
+      [
+       "***Fiqh Akbar I*** (Abū Ḥanīfah, mid-2nd c.) cites **no Qur’ān** — so the Qur’ān was not yet fixed (*argumentum e silentio*).",
+       "**Adams**: written against sects (Khawārij, Jahmiyyah) — no need for Qur’ān quotes."
+      ],
+      [
+       "Repetitions show a **slow, 200-year** evolution.",
+       "**Juynboll**: other works (*al-ʿĀlim wa al-Mutaʿallim*, *Risālah ilā ʿUthmān al-Battī*, and Ḥasan b. Muḥammad b. al-Ḥanafiyyah’s *risālah* published by **Josef van Ess**) **quote the Qur’ān a lot**. **Donner**: even so, it could take **30 years**, not 200."
+      ]
+     ],
+     "note": {
+      "label": "Implication",
+      "text": "If accepted, **Makkī/Madanī**, *naskh* and chronology collapse. **Motzki**: nothing historical about Muḥammad could be known."
+     }
+    },
+    {
+     "type": "points",
+     "kicker": "Yehuda Nevo",
+     "title": "Archaeology Behind the Theory",
+     "points": [
+      "Israeli archaeologist — **Negev desert inscriptions**, plus **numismatic and epigraphic** evidence.",
+      "Muḥammad & the first caliphs = **myth**; ‘muḥammad’ on coins is an **adjective**; earliest recognition as prophet only **c. 690**.",
+      "**No Islamic conquest** — Byzantium **withdrew** and equipped Arab tribes; Arabs rebelled and **invented a religion** for their new state — minting ‘muḥammad’ as an **anti-Christian, anti-Trinity** campaign.",
+      "**Nevo & Koren**: Qur’ān = small texts with the Bible as reference, formed over **2+ centuries** in **Iraq**, not Ḥijāz (references to **regular rains & date palms**)."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Critique",
+     "title": "Why Scholars Reject It",
+     "points": [
+      "**Donner**: Nevo’s argument is **circular** — it assumes the Qur’ān formed in Syria.",
+      "**Bamyeh**: **Muʿāwiyah’s dam inscription** is dated by the **Hijrī calendar**.",
+      "Even **Patricia Crone**: ‘There is no doubt that Mohammed existed.’",
+      "**Ṣanʿāʾ manuscripts**: Puin — many fragments may be **100 years older** than claimed.",
+      "**Sūrah 93** — **Rippin**: the ‘thee’ need not be Muḥammad; he blames a **rushed composition, compilation and editing** of the text. Yet then who is addressed?"
+     ]
+    },
+    {
+     "type": "recap",
+     "title": "Quick Recall",
+     "facts": [
+      [
+       "Wansbrough’s method",
+       "Literary analysis"
+      ],
+      [
+       "Crystallised (Wansbrough)",
+       "Not before 3rd/9th c."
+      ],
+      [
+       "Pre-canonical units",
+       "Prophetic logia"
+      ],
+      [
+       "Fiqh Akbar I author",
+       "Abū Ḥanīfah"
+      ],
+      [
+       "Nevo’s evidence",
+       "Negev inscriptions, coins"
+      ],
+      [
+       "Called Nevo ‘circular’",
+       "Fred Donner"
+      ]
+     ],
+     "keywords": [
+      "Sectarian Milieu",
+      "argumentum e silentio",
+      "Adams",
+      "Juynboll",
+      "Motzki",
+      "Crone"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "units": "Unit 13",
+   "title": "The Qur’ān as a Historical Source",
+   "slides": [
+    {
+     "type": "cover",
+     "summary": "Can the Qur’ān tell us about the life of Muḥammad? Muslim and orientalist approaches compared.",
+     "inThisTopic": [
+      "The historical problem",
+      "Muslim Qur’ānic sīrah",
+      "Orientalist approaches"
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "The problem",
+     "title": "Not a Book of History",
+     "points": [
+      "**Welch**: the Qur’ān has no historical narrative and was not meant to record biography.",
+      "Main objection: the **earliest manuscript does not date to Muḥammad’s lifetime**.",
+      "**Rippin**: pronouns shift — plural where singular is expected, and vice versa.",
+      "Yet some accept it as a source: **Watt** (‘by their fruits you will know them’) and **Welch** (thematic portrait)."
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Muslim perspective",
+     "title": "Sīrah from the Qur’ān",
+     "points": [
+      "Muḥammad is the **vessel** of God’s word. His name appears **4 times** (5 with **Aḥmad**).",
+      "**Muḥammad ʿIzzat Darwazah** — 3-volume *Sīrat al-Rasūl* from the Qur’ān.",
+      "**ʿAbd al-Ṣabūr Marzūq** — *al-Sīrah al-Nabawiyyah fī al-Qur’ān*; **10 facts** on the Qur’ān’s uniqueness.",
+      "**Faith** guides Muslims through the ‘labyrinth’ of the biography; they trust the ***isnād*** system."
+     ]
+    },
+    {
+     "type": "people",
+     "kicker": "Orientalist study of sīrah",
+     "title": "Timeline",
+     "people": [
+      [
+       "Gustav Weil · 1843",
+       "First **historico-critical** approach; Q 43:30; linked revelation to ‘epilepsy’. Jeffery: limited sources constrained him."
+      ],
+      [
+       "Aloys Sprenger · 1851",
+       "Medical background: **smallpox** broke out in **Abraha’s** camp; sīrah mostly from hadith."
+      ],
+      [
+       "William Muir · 1856–61",
+       "‘Of Muḥammad’s biography, **the Koran is the keystone**.’ 93:6; linked **Baḥīrā** to 5:82 & 5:116. With Sprenger & **Gibbon**, doubted ch. 105 as a sign."
+      ],
+      [
+       "Margoliouth · 1905",
+       "Qur’ānic life story: travel by sea & land, commercial language, enlarging of the breast."
+      ],
+      [
+       "Watt · 1988",
+       "*Muhammad’s Mecca*; *ummī* = ‘**gentile**’, not ‘illiterate’."
+      ],
+      [
+       "Sceptics",
+       "**Peters** 1994: ‘a text without context’; **Rodinson**: enigmatic; **Cook**, **Hoyland** (needs hadith), **Berg**."
+      ]
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Qur’ān & sīrah",
+     "title": "Which Came First?",
+     "points": [
+      "Sīrah works by **Ibn Isḥāq, Ibn Hishām, Ibn Saʿd, al-Ṭabarī, al-Wāqidī** were translated into European languages.",
+      "**Henry Lammens (1910)**: the sīrah is **exegetical** — stories invented to explain the Qur’ān.",
+      "**Uri Rubin**: disagrees — *asbāb al-nuzūl* did not come from expanding verses.",
+      "**Wansbrough**: both — narration is **exegetical** and **parabolic**.",
+      "**Neal Robinson**: at least **4 passages** use ‘you’ (singular) for someone other than Muḥammad."
+     ]
+    },
+    {
+     "type": "recap",
+     "title": "Quick Recall",
+     "facts": [
+      [
+       "Main objection",
+       "No manuscript from his lifetime"
+      ],
+      [
+       "Name ‘Muḥammad’ in Qur’ān",
+       "4 times (+Aḥmad = 5)"
+      ],
+      [
+       "First historico-critical study",
+       "Gustav Weil, 1843"
+      ],
+      [
+       "‘Koran is the keystone’",
+       "William Muir"
+      ],
+      [
+       "‘Text without context’",
+       "F. E. Peters"
+      ],
+      [
+       "Sīrah is exegetical",
+       "Henry Lammens"
+      ]
+     ],
+     "keywords": [
+      "Welch",
+      "Watt",
+      "Rippin",
+      "Darwazah",
+      "Sprenger",
+      "Rubin"
+     ]
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "units": "Units 14–15",
+   "title": "Criticism of Hadiths",
+   "slides": [
+    {
+     "type": "cover",
+     "summary": "Goldziher, Schacht and Görke on hadith and sīrah — and the replies of Muslim hadith scholars.",
+     "inThisTopic": [
+      "Goldziher’s 5 arguments",
+      "Schacht’s two theories",
+      "Görke on sīrah sources"
+     ]
+    },
+    {
+     "type": "points",
+     "kicker": "Ignaz Goldziher (1850–1921)",
+     "title": "The Founder of Hadith Scepticism",
+     "points": [
+      "Interest began in the late 17th c.; the western approach **started in the 19th century**; first-generation critics **emerged in the 1920s**.",
+      "First critical remarks: **Barthélemy d’Herbelot** (1625–1695), *Bibliothèque Orientale*.",
+      "**Goldziher** — Hungarian Jewish orientalist; **founder of modern Islamic studies in Europe**.",
+      "*Muhammedanische Studien* (**1889–1890**); English *Muslim Studies* (Barber & Stern). Vol. 2 is entirely on hadith.",
+      "Claim: **no scientific guarantee** that hadith compilations reflect the Prophet’s real words; hadith were recorded late — **2nd and 3rd Hijrī centuries**."
+     ]
+    },
+    {
+     "type": "versus",
+     "title": "Goldziher’s Arguments (1–3)",
+     "rows": [
+      [
+       "**1.** Later collections don’t cite earlier written ones.",
+       "Early ***ṣaḥīfahs*** (Ṣaḥīfah ʿAlī; *al-Ṣādiqah* of **ʿAbdullāh ibn ʿAmr ibn al-ʿĀṣ**, d. 65/684) ‘**melted**’ into later books — its 200+ hadith appear in the Sunan. **Sheikh ʿAbd al-Razzāq ʿAfīfī** (*Shubuhāt ḥawla al-Sunnah*): 50+ Companions had written Sunnah."
+      ],
+      [
+       "**2.** *Isnād* terms show **oral**, not written, transmission.",
+       "**Muṣṭafā al-Sibāʿī**: authority comes by *tawātur*, ***naql al-ʿudūl al-thiqāt*** (upright, trustworthy narrators) and writing; Arab memorisation is **no less accurate** than writing."
+      ],
+      [
+       "**3.** Younger companions narrate more.",
+       "Collection began ~50 years later — only the **younger were alive**."
+      ]
+     ]
+    },
+    {
+     "type": "versus",
+     "title": "Goldziher’s Arguments (4–5)",
+     "rows": [
+      [
+       "**4.** Hadiths contradict each other.",
+       "Authentic hadiths never truly conflict (**al-Shāfiʿī**). **Ibn Ḥajar**: a *maqbūl* hadith free of conflict = ***al-Muḥkam***; one in apparent conflict = ***Mukhtalif al-Ḥadīth***."
+      ],
+      [
+       "**5.** Fabricated hadiths (*mawḍūʿ*) exist.",
+       "Scholars built **criteria**: must not contradict reason, the Qur’ān or authentic sunnah, and needs a **reliable isnād**."
+      ]
+     ],
+     "note": {
+      "label": "Goldziher & Abū Hurayrah",
+      "text": "The farm-dog exception was also narrated by **ʿAbdullāh b. al-Mughaffal** and **Sufyān b. Abī Zuhayr**. Ibn ʿUmar’s ‘**Abū Hurayrah owns a cornfield**’ **confirmed** — not attacked — his narration; ʿĀʾishah approved him and Ibn ʿUmar praised him at his funeral."
+     }
+    },
+    {
+     "type": "points",
+     "kicker": "Joseph Schacht (1902–1969)",
+     "title": "Schacht’s Two Theories",
+     "points": [
+      "Born **15 March 1902**; British-German professor at **Columbia**. *The Origins of Muhammadan Jurisprudence*, *An Introduction to Islamic Law*. Dates *ʿilm al-ḥadīth* to the **8th–9th centuries**; says **al-Shāfiʿī** (150–204H) made hadith a legal source, and legal hadith came **later than *mawqūf*** traditions.",
+      "**1. Argument *e silentio*** — **Ḥasan al-Baṣrī**’s letter to **ʿAbd al-Malik** quotes no hadith, so hadith didn’t exist. → **Azami**: he used few sources; no hadith existed *on that topic*. **Zafar Ishaq Ansari**: the argument rests on false assumptions.",
+      "**2. ‘Back-growth of isnād’** — a report goes from Companion (**Muwaṭṭaʾ**) → *mursal* (**al-Shāfiʿī**) → full isnād (**al-Bukhārī**), so it was forged. → **Azami**: based on **one hadith**, a known **error by Mālik**; al-Shāfiʿī even admits an incomplete isnād in *al-Risālah*."
+     ],
+     "note": {
+      "label": "Ṣaḥīḥ al-Bukhārī",
+      "text": "**7,563** hadith in total; **2,602** without repetition, *muʿallaqāt* and *mutābaʿāt* — Schacht pointed to its complete isnāds vs. the Muwaṭṭaʾ."
+     }
+    },
+    {
+     "type": "points",
+     "kicker": "Andreas Görke",
+     "title": "5 Arguments Against Sīrah Sources",
+     "points": [
+      "**1.** Written **150+ years** after the Prophet; no non-Muslim or archaeological support.",
+      "**2.** Some accounts are **inspired by Qur’ān verses** — not independent.",
+      "**3.** Show **later political, theological, legal** tendencies.",
+      "**4.** Accounts **contradict** each other.",
+      "**5.** Aimed at **salvation history**, not objective history."
+     ]
+    },
+    {
+     "type": "recap",
+     "title": "Quick Recall",
+     "facts": [
+      [
+       "First critic of hadith",
+       "d’Herbelot, Bibliothèque Orientale"
+      ],
+      [
+       "Muhammedanische Studien",
+       "Goldziher, 1889–90"
+      ],
+      [
+       "Argument from silence",
+       "Schacht, Ḥasan al-Baṣrī letter"
+      ],
+      [
+       "Back-growth of isnād",
+       "Schacht"
+      ],
+      [
+       "Main Muslim critic of Schacht",
+       "Muṣṭafā Azami"
+      ],
+      [
+       "5 arguments vs sīrah",
+       "Andreas Görke"
+      ]
+     ],
+     "keywords": [
+      "isnād",
+      "ṣaḥīfah",
+      "mawḍūʿ",
+      "mursal",
+      "Muwaṭṭaʾ",
+      "Zafar Ishaq Ansari"
+     ]
+    }
+   ]
+  }
+ ]
+}

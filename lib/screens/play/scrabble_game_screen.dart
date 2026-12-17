@@ -110,7 +110,7 @@ class _ScrabbleGameScreenState extends State<ScrabbleGameScreen>
   void _finish() {
     final s = AppScope.read(context);
     final result = s.finishSession(
-      unit: null,
+      topic: null,
       correct: _correct,
       total: _questions.length,
       outOfHearts: false,
@@ -143,7 +143,7 @@ class _ScrabbleGameScreenState extends State<ScrabbleGameScreen>
           child: Padding(
             padding: EdgeInsets.all(32),
             child: Text(
-              'Unlock more units to play Scrabble.',
+              'Unlock more topics to play Scrabble.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 17),
             ),
@@ -183,7 +183,7 @@ class _ScrabbleGameScreenState extends State<ScrabbleGameScreen>
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Unit ${q.unit} · ${_answer.length} letters',
+                          'Topic ${q.topic} · ${_answer.length} letters',
                           style: const TextStyle(color: AppColors.inkSoft, fontSize: 13),
                         ),
                       ],

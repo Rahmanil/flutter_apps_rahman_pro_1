@@ -7,7 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 
 /// "Sharing Corner" tab: learners share tips, summaries, reflections and
-/// questions tagged by unit. Posts are stored on this device.
+/// questions tagged by topic. Posts are stored on this device.
 class SharingCornerScreen extends StatefulWidget {
   const SharingCornerScreen({super.key});
 
@@ -16,7 +16,7 @@ class SharingCornerScreen extends StatefulWidget {
 }
 
 class _SharingCornerScreenState extends State<SharingCornerScreen> {
-  int? _unit;
+  int? _topic;
   bool _mine = false;
   PostKind? _kind;
 
@@ -25,13 +25,14 @@ class _SharingCornerScreenState extends State<SharingCornerScreen> {
     final s = AppScope.of(context);
     final posts = s.posts
         .where((p) =>
-            (_unit == null || p.unit == _unit) &&
+            (_topic == null || p.topic == _topic) &&
             (!_mine || p.mine) &&
             (_kind == null || p.kind == _kind))
         .toList();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 84),
         child: FloatingActionButton.extended(
@@ -88,16 +89,16 @@ class _SharingCornerScreenState extends State<SharingCornerScreen> {
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: 16),
                     children: [
-                      _chip('All', _unit == null && !_mine && _kind == null, () => setState(() {
-                        _unit = null;
+                      _chip('All', _topic == null && !_mine && _kind == null, () => setState(() {
+                        _topic = null;
                         _mine = false;
                         _kind = null;
                       })),
                       _chip('My Posts', _mine, () => setState(() => _mine = !_mine)),
                       for (final k in PostKind.values)
                         _chip(k.label, _kind == k, () => setState(() => _kind = _kind == k ? null : k)),
-                      for (var u = 1; u <= 15; u++)
-                        _chip('Unit $u', _unit == u, () => setState(() => _unit = _unit == u ? null : u)),
+                      for (var u = 1; u <= topicCount; u++)
+                        _chip('Topic $u', _topic == u, () => setState(() => _topic = _topic == u ? null : u)),
                     ],
                   ),
                 ),
@@ -235,7 +236,7 @@ class PostCard extends StatelessWidget {
             spacing: 6,
             children: [
               _Tag(text: post.kind.label, color: color),
-              _Tag(text: 'Unit ${post.unit}', color: AppColors.goldDeep),
+              _Tag(text: 'Topic ${post.topic}', color: AppColors.goldDeep),
             ],
           ),
           const SizedBox(height: 8),
@@ -419,26 +420,26 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
   }
 }
 
-Future<void> showNewPostSheet(BuildContext context, {int? unit}) {
+Future<void> showNewPostSheet(BuildContext context, {int? topic}) {
   return showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: AppColors.creamLight,
     showDragHandle: true,
-    builder: (_) => _NewPostSheet(initialUnit: unit ?? AppScope.read(context).currentUnit),
+    builder: (_) => _NewPostSheet(initialTopic: topic ?? AppScope.read(context).currentTopic),
   );
 }
 
 class _NewPostSheet extends StatefulWidget {
-  const _NewPostSheet({required this.initialUnit});
-  final int initialUnit;
+  const _NewPostSheet({required this.initialTopic});
+  final int initialTopic;
 
   @override
   State<_NewPostSheet> createState() => _NewPostSheetState();
 }
 
 class _NewPostSheetState extends State<_NewPostSheet> {
-  late int _unit = widget.initialUnit;
+  late int _topic = widget.initialTopic;
   PostKind _kind = PostKind.tip;
   final _text = TextEditingController();
 
@@ -480,17 +481,17 @@ class _NewPostSheetState extends State<_NewPostSheet> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
-              initialValue: _unit,
-              decoration: const InputDecoration(labelText: 'Unit tag'),
+              initialValue: _topic,
+              decoration: const InputDecoration(labelText: 'Topic tag'),
               items: [
-                for (var u = 1; u <= 15; u++)
+                for (var u = 1; u <= topicCount; u++)
                   DropdownMenuItem(
                     value: u,
-                    child: Text('Unit $u · ${unitTopics[u]}', overflow: TextOverflow.ellipsis),
+                    child: Text('Topic $u · ${topicById(u).short}', overflow: TextOverflow.ellipsis),
                   ),
               ],
               isExpanded: true,
-              onChanged: (v) => setState(() => _unit = v ?? _unit),
+              onChanged: (v) => setState(() => _topic = v ?? _topic),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -504,7 +505,7 @@ class _NewPostSheetState extends State<_NewPostSheet> {
                 hintText: switch (_kind) {
                   PostKind.tip => 'A study tip that helped you…',
                   PostKind.summary => 'Summarise a key idea in your own words…',
-                  PostKind.reflection => 'What did this unit make you think about?',
+                  PostKind.reflection => 'What did this topic make you think about?',
                   PostKind.question => 'Ask other learners a question…',
                 },
               ),
@@ -516,7 +517,7 @@ class _NewPostSheetState extends State<_NewPostSheet> {
               onPressed: ready
                   ? () {
                       AppScope.read(context).addPost(
-                        unit: _unit,
+                        topic: _topic,
                         kind: _kind,
                         text: _text.text.trim(),
                       );

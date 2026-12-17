@@ -14,9 +14,17 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   final prefs = await SharedPreferences.getInstance();
   final content = await ContentRepository.load();
+  final state = AppState(prefs);
+  // Saves are debounced; write them out before the app is backgrounded or
+  // closed so the last few seconds of progress are not lost.
+  AppLifecycleListener(
+    onStateChange: (lifecycle) {
+      if (lifecycle != AppLifecycleState.resumed) state.flush();
+    },
+  );
   runApp(
     OrienQuestApp(
-      state: AppState(prefs),
+      state: state,
       content: content,
       narrator: Narrator(),
     ),
@@ -85,12 +93,13 @@ class _PhoneFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
     if (size.width <= 600) return child;
+    final frameHeight = (size.height - 24).clamp(0.0, 900.0);
     return ColoredBox(
       color: AppColors.cocoa,
       child: Center(
         child: Container(
           width: 430,
-          height: size.height > 940 ? 900 : size.height - 24,
+          height: frameHeight,
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(36),
@@ -101,7 +110,7 @@ class _PhoneFrame extends StatelessWidget {
           ),
           child: MediaQuery(
             data: MediaQuery.of(context).copyWith(
-              size: Size(430, size.height > 940 ? 900 : size.height - 24),
+              size: Size(430, frameHeight),
             ),
             child: child,
           ),

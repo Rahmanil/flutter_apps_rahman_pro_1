@@ -25,7 +25,12 @@ class Question {
   );
 
   final String id;
+
+  /// Syllabus unit (1–15) the question was written for.
   final int unit;
+
+  /// The topic (game level, 1–9) the question belongs to.
+  int get topic => topicOfUnit(unit);
 
   /// Question category from the source papers: Direct Question, Fill in the
   /// Blank, Years, Name, Question Choices, Yes or No, True or Wrong, KBAT,
@@ -133,3 +138,135 @@ const unitBlurbs = <int, String>{
   14: 'Goldziher’s arguments on hadith and the Muslim scholarly responses.',
   15: 'Schacht’s e-silentio argument and the “back growth of isnad” theory.',
 };
+
+// ------------------------------------------------------------------ topics ---
+
+/// One of the 9 course topics. Units that share a title are merged into one
+/// topic, and each topic is one level of the game.
+class Topic {
+  const Topic(this.id, this.units, this.title, this.short, this.blurb);
+
+  final int id;
+  final List<int> units;
+  final String title;
+
+  /// Fits on the game map card and chips.
+  final String short;
+  final String blurb;
+
+  String get unitLabel => units.length == 1
+      ? 'Unit ${units.first}'
+      : 'Units ${units.first}–${units.last}';
+}
+
+const topicCount = 9;
+
+const topics = <Topic>[
+  Topic(1, [1], 'Orientalism and Muslim’s Perspective', 'Orientalism & Muslim’s Perspective',
+      'What “Orient” means, Edward Said’s critique and the factors behind orientalist research.'),
+  Topic(2, [2], 'Criticism on the Qurʾān: A Historical Overview', 'Criticism on the Qurʾān',
+      'The Quraysh’s first criticisms and Umayyad-era works such as John of Damascus.'),
+  Topic(3, [3, 4, 5], 'Criticism During the Abbasid’s Era', 'The Abbasid’s Era',
+      'Al-Kindī’s Risālah, Timothy I and al-Mahdī, Abū Qurrah, Nonnus and the themes of the era.'),
+  Topic(4, [6, 7, 8], 'The Process of Collection & Codification', 'Collection & Codification',
+      'Compilation under Abū Bakr and ʿUthmān, and claims of missing verses and corruption.'),
+  Topic(5, [9, 10], 'Foreign Theological Influence in the Qurʾān', 'Foreign Theological Influence',
+      'Claims of Jewish and Christian sources, alleged informants and similar narratives.'),
+  Topic(6, [11], 'Linguistic Obscurity in the Qurʾān', 'Linguistic Obscurity',
+      'Mysterious letters, foreign vocabulary and hapax legomena such as al-Kawthar.'),
+  Topic(7, [12], 'Crystallization of the Qurʾān & Wansbrough’s Theory', 'Crystallization & Wansbrough',
+      'Wansbrough’s late-crystallization theory and Nevo’s supporting thesis.'),
+  Topic(8, [13], 'The Qurʾān as a Historical Source', 'The Qurʾān as a Historical Source',
+      'Whether the Qurʾān can serve as a source for the Prophet’s biography.'),
+  Topic(9, [14, 15], 'Criticism of Hadiths', 'Criticism of Hadiths',
+      'Goldziher’s and Schacht’s arguments on hadith and the Muslim scholarly responses.'),
+];
+
+Topic topicById(int id) => topics[id - 1];
+
+/// The topic a syllabus unit (1–15) belongs to.
+int topicOfUnit(int unit) => topics.firstWhere((t) => t.units.contains(unit)).id;
+
+/// One slide of a topic's slide-poster notes. Text uses **bold**, *italic*
+/// and ***bold italic*** markup.
+class NoteSlide {
+  const NoteSlide({
+    required this.type,
+    this.kicker,
+    this.title,
+    this.summary,
+    this.items = const [],
+    this.pairs = const [],
+    this.keywords = const [],
+    this.noteLabel,
+    this.noteText,
+  });
+
+  factory NoteSlide.fromJson(Map<String, dynamic> j) {
+    List<String> strings(String k) => [for (final s in (j[k] as List? ?? [])) s as String];
+    List<(String, String)> pairs(String k) => [
+      for (final p in (j[k] as List? ?? [])) ((p as List)[0] as String, p[1] as String),
+    ];
+    final type = j['type'] as String;
+    final note = j['note'] as Map<String, dynamic>?;
+    return NoteSlide(
+      type: type,
+      kicker: j['kicker'] as String?,
+      title: j['title'] as String?,
+      summary: j['summary'] as String?,
+      items: type == 'cover' ? strings('inThisTopic') : strings('points'),
+      pairs: switch (type) {
+        'people' => pairs('people'),
+        'versus' => pairs('rows'),
+        'recap' => pairs('facts'),
+        _ => const [],
+      },
+      keywords: strings('keywords'),
+      noteLabel: note?['label'] as String?,
+      noteText: note?['text'] as String?,
+    );
+  }
+
+  /// cover, points, people, versus or recap.
+  final String type;
+  final String? kicker;
+  final String? title;
+  final String? summary;
+
+  /// Bullet points, or the "in this topic" list on a cover.
+  final List<String> items;
+
+  /// Name–description (people), claim–response (versus) or
+  /// question–answer (recap).
+  final List<(String, String)> pairs;
+  final List<String> keywords;
+  final String? noteLabel;
+  final String? noteText;
+
+  /// Plain sentences for narration and search, markup removed.
+  List<String> get plainText => [
+    if (title != null) plain(title!),
+    if (summary != null) plain(summary!),
+    for (final i in items) plain(i),
+    for (final (a, b) in pairs)
+      type == 'versus' ? 'Claim: ${plain(a)}. Response: ${plain(b)}' : '${plain(a)}: ${plain(b)}',
+    if (noteLabel != null) '${plain(noteLabel!)}: ${plain(noteText ?? '')}',
+  ];
+
+  static String plain(String s) => s.replaceAll('*', '');
+}
+
+class TopicNotes {
+  const TopicNotes({required this.topic, required this.slides});
+
+  factory TopicNotes.fromJson(Map<String, dynamic> j) => TopicNotes(
+    topic: j['id'] as int,
+    slides: [for (final s in j['slides'] as List) NoteSlide.fromJson(s as Map<String, dynamic>)],
+  );
+
+  final int topic;
+  final List<NoteSlide> slides;
+
+  /// The whole deck as plain sentences, for narration.
+  List<String> get paragraphs => [for (final s in slides) ...s.plainText];
+}

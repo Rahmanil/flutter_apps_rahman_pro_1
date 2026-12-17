@@ -6,7 +6,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../character/character_select_screen.dart';
-import '../notes/note_reader_screen.dart';
+import '../notes/topic_notes_screen.dart';
 
 /// "Profile" tab (PROFILE PAGE): avatar, stats, streak, badges, settings.
 class ProfileScreen extends StatelessWidget {
@@ -140,7 +140,7 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 _Tile(Icons.bolt_rounded, '${s.xp}', 'Total XP', AppColors.goldDeep),
                 const SizedBox(width: 8),
-                _Tile(Icons.flag_rounded, '${s.completedUnits}/15', 'Units', AppColors.correct),
+                _Tile(Icons.flag_rounded, '${s.completedTopics}/$topicCount', 'Topics', AppColors.correct),
                 const SizedBox(width: 8),
                 _Tile(Icons.track_changes_rounded, '$accuracy%', 'Accuracy', const Color(0xFF3B78B5)),
                 const SizedBox(width: 8),
@@ -195,36 +195,11 @@ class ProfileScreen extends StatelessWidget {
 
   Future<void> _personalInfo(BuildContext context) async {
     final s = AppScope.read(context);
-    final name = TextEditingController(text: s.name);
-    final saved = await showDialog<bool>(
+    final name = await showDialog<String>(
       context: context,
-      builder: (d) => AlertDialog(
-        backgroundColor: AppColors.creamLight,
-        title: const Text('Personal Info'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: name,
-              textCapitalization: TextCapitalization.words,
-              decoration: const InputDecoration(labelText: 'Display name'),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              enabled: false,
-              controller: TextEditingController(text: s.email),
-              decoration: const InputDecoration(labelText: 'Email'),
-            ),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(d).pop(false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.of(d).pop(true), child: const Text('Save')),
-        ],
-      ),
+      builder: (_) => _PersonalInfoDialog(name: s.name, email: s.email),
     );
-    if (saved == true && name.text.trim().isNotEmpty) s.rename(name.text);
-    name.dispose();
+    if (name != null && name.trim().isNotEmpty) s.rename(name);
   }
 
   void _gameProgress(BuildContext context) {
@@ -244,7 +219,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               const Text('Game Progress', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
-              for (var u = 1; u <= 15; u++)
+              for (var u = 1; u <= topicCount; u++)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(
@@ -253,7 +228,7 @@ class ProfileScreen extends StatelessWidget {
                         ? Text('$u', style: const TextStyle(color: AppColors.goldLight, fontWeight: FontWeight.w800))
                         : const Icon(Icons.lock_rounded, color: AppColors.inkSoft, size: 18),
                   ),
-                  title: Text(unitTopics[u]!, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  title: Text(topicById(u).short, style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text(
                     s.progressOf(u).attempts == 0
                         ? 'Not played yet'
@@ -298,7 +273,7 @@ class ProfileScreen extends StatelessWidget {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Text(
-                    'Bookmark a topic in the Note tab to find it here.',
+                    'Bookmark a topic in the Notes tab to find it here.',
                     style: TextStyle(color: AppColors.inkSoft),
                   ),
                 ),
@@ -306,12 +281,12 @@ class ProfileScreen extends StatelessWidget {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.bookmark_rounded, color: AppColors.goldDeep),
-                  title: Text('Unit $u: ${unitTopics[u]}'),
+                  title: Text('Topic $u: ${topicById(u).short}'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () {
                     Navigator.of(sheet).pop();
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => NoteReaderScreen(unit: u)),
+                      MaterialPageRoute(builder: (_) => TopicNotesScreen(topic: u)),
                     );
                   },
                 ),
@@ -369,7 +344,7 @@ class ProfileScreen extends StatelessWidget {
                       backgroundColor: AppColors.creamLight,
                       title: const Text('Reset all progress?'),
                       content: const Text(
-                        'This clears your XP, streak, unit stars, missions, badges and bookmarks. Your account, character and posts are kept. This can’t be undone.',
+                        'This clears your XP, streak, topic stars, missions, badges and bookmarks. Your account, character and posts are kept. This can’t be undone.',
                       ),
                       actions: [
                         TextButton(onPressed: () => Navigator.of(d).pop(false), child: const Text('Cancel')),
@@ -577,5 +552,54 @@ class _MenuTile extends StatelessWidget {
         ],
       ),
     ),
+  );
+}
+
+/// Edits the display name. Owns its text controllers so they live exactly
+/// as long as the dialog, including its closing animation.
+class _PersonalInfoDialog extends StatefulWidget {
+  const _PersonalInfoDialog({required this.name, required this.email});
+  final String name;
+  final String email;
+
+  @override
+  State<_PersonalInfoDialog> createState() => _PersonalInfoDialogState();
+}
+
+class _PersonalInfoDialogState extends State<_PersonalInfoDialog> {
+  late final _name = TextEditingController(text: widget.name);
+  late final _email = TextEditingController(text: widget.email);
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _email.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    backgroundColor: AppColors.creamLight,
+    title: const Text('Personal Info'),
+    content: Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        TextField(
+          controller: _name,
+          textCapitalization: TextCapitalization.words,
+          decoration: const InputDecoration(labelText: 'Display name'),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          enabled: false,
+          controller: _email,
+          decoration: const InputDecoration(labelText: 'Email'),
+        ),
+      ],
+    ),
+    actions: [
+      TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('Cancel')),
+      TextButton(onPressed: () => Navigator.of(context).pop(_name.text), child: const Text('Save')),
+    ],
   );
 }

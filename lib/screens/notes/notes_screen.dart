@@ -1,12 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../models/content.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../audio/audio_screen.dart';
-import 'note_reader_screen.dart';
+import 'topic_notes_screen.dart';
 
-/// "Note" tab (NOTES PAGE): study notes for Units 1–15.
+/// "Notes" tab (NOTES PAGE): slide-poster study notes for the 9 topics.
 class NotesScreen extends StatefulWidget {
   const NotesScreen({super.key});
 
@@ -20,7 +21,6 @@ class _NotesScreenState extends State<NotesScreen> {
   final _search = TextEditingController();
   String _query = '';
   _Filter _filter = _Filter.all;
-  int? _unitFilter;
   int? _expanded;
 
   @override
@@ -33,15 +33,14 @@ class _NotesScreenState extends State<NotesScreen> {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final content = AppScope.contentOf(context);
-    final units = [
-      for (final n in content.notes)
-        if ((_unitFilter == null || n.unit == _unitFilter) &&
-            switch (_filter) {
+    final list = [
+      for (final t in topics)
+        if (switch (_filter) {
               _Filter.all => true,
-              _Filter.saved => s.bookmarks.contains(n.unit),
-              _Filter.unread => !s.notesEverRead.contains(n.unit),
-            })
-          n,
+              _Filter.saved => s.bookmarks.contains(t.id),
+              _Filter.unread => !s.notesEverRead.contains(t.id),
+        })
+          t,
     ];
     final results = _query.length >= 2 ? content.search(_query) : null;
 
@@ -87,7 +86,7 @@ class _NotesScreenState extends State<NotesScreen> {
                       Column(
                         children: [
                           Text(
-                            '${s.notesEverRead.length}/15',
+                            '${s.notesEverRead.length}/$topicCount',
                             style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18),
                           ),
                           const Text('read', style: TextStyle(color: AppColors.inkSoft, fontSize: 12)),
@@ -132,7 +131,7 @@ class _NotesScreenState extends State<NotesScreen> {
             ),
             if (results == null) ...[
               SliverToBoxAdapter(child: _filters()),
-              if (units.isEmpty)
+              if (list.isEmpty)
                 const SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(32),
@@ -146,15 +145,15 @@ class _NotesScreenState extends State<NotesScreen> {
               SliverPadding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 110),
                 sliver: SliverList.builder(
-                  itemCount: units.length,
+                  itemCount: list.length,
                   itemBuilder: (context, i) {
-                    final n = units[i];
+                    final t = list[i];
                     return _TopicTile(
-                      unit: n.unit,
-                      title: n.title,
-                      expanded: _expanded == n.unit,
+                      topic: t.id,
+                      title: t.title,
+                      expanded: _expanded == t.id,
                       onToggle: () => setState(
-                        () => _expanded = _expanded == n.unit ? null : n.unit,
+                        () => _expanded = _expanded == t.id ? null : t.id,
                       ),
                     );
                   },
@@ -184,10 +183,9 @@ class _NotesScreenState extends State<NotesScreen> {
                               padding: const EdgeInsets.all(14),
                               onTap: () => Navigator.of(context).push(
                                 MaterialPageRoute(
-                                  builder: (_) => NoteReaderScreen(
-                                    unit: r.unit,
-                                    initialSection: r.heading,
-                                    highlight: _query,
+                                  builder: (_) => TopicNotesScreen(
+                                    topic: r.topic,
+                                    initialSlide: r.slide,
                                   ),
                                 ),
                               ),
@@ -195,7 +193,7 @@ class _NotesScreenState extends State<NotesScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'UNIT ${r.unit} · ${r.heading}',
+                                    'TOPIC ${r.topic} · ${r.heading}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
@@ -242,17 +240,11 @@ class _NotesScreenState extends State<NotesScreen> {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: 16),
         children: [
-          chip('All', _filter == _Filter.all && _unitFilter == null, () => setState(() {
+          chip('All', _filter == _Filter.all, () => setState(() {
             _filter = _Filter.all;
-            _unitFilter = null;
           })),
           chip('★ Saved', _filter == _Filter.saved, () => setState(() => _filter = _Filter.saved)),
           chip('Unread', _filter == _Filter.unread, () => setState(() => _filter = _Filter.unread)),
-          for (var u = 1; u <= 15; u++)
-            chip('Unit $u', _unitFilter == u, () => setState(() {
-              _unitFilter = _unitFilter == u ? null : u;
-              _filter = _Filter.all;
-            })),
         ],
       ),
     );
@@ -261,13 +253,13 @@ class _NotesScreenState extends State<NotesScreen> {
 
 class _TopicTile extends StatelessWidget {
   const _TopicTile({
-    required this.unit,
+    required this.topic,
     required this.title,
     required this.expanded,
     required this.onToggle,
   });
 
-  final int unit;
+  final int topic;
   final String title;
   final bool expanded;
   final VoidCallback onToggle;
@@ -275,8 +267,8 @@ class _TopicTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final saved = s.bookmarks.contains(unit);
-    final read = s.notesEverRead.contains(unit);
+    final saved = s.bookmarks.contains(topic);
+    final read = s.notesEverRead.contains(topic);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: AnimatedContainer(
@@ -307,7 +299,7 @@ class _TopicTile extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'UNIT $unit: ${title.toUpperCase()}',
+                        'TOPIC $topic: ${title.toUpperCase()}',
                         style: const TextStyle(
                           fontWeight: FontWeight.w800,
                           fontSize: 15,
@@ -323,7 +315,7 @@ class _TopicTile extends StatelessWidget {
                       ),
                     IconButton(
                       tooltip: saved ? 'Remove bookmark' : 'Bookmark',
-                      onPressed: () => s.toggleBookmark(unit),
+                      onPressed: () => s.toggleBookmark(topic),
                       icon: Icon(
                         saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
                         color: AppColors.goldDeep,
@@ -355,7 +347,7 @@ class _TopicTile extends StatelessWidget {
                         fontSize: 17,
                         radius: 24,
                         onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => NoteReaderScreen(unit: unit)),
+                          MaterialPageRoute(builder: (_) => TopicNotesScreen(topic: topic)),
                         ),
                       ),
                     ),
@@ -369,7 +361,7 @@ class _TopicTile extends StatelessWidget {
                         fontSize: 17,
                         radius: 24,
                         onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => AudioScreen(unit: unit)),
+                          MaterialPageRoute(builder: (_) => AudioScreen(topic: topic)),
                         ),
                       ),
                     ),

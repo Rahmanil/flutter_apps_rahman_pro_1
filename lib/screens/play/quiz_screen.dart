@@ -12,25 +12,46 @@ import '../../widgets/common.dart';
 import '../../widgets/confetti.dart';
 import 'level_complete_screen.dart';
 
+/// Time for one question in Timed mode, scaled to how much there is to
+/// read: 15 s plus a reading allowance of 3 words a second over the
+/// question and its options, rounded up to 5 s and kept within 20–60 s.
+Duration questionTimeLimit(Question q) {
+  final words = '${q.text} ${q.options.join(' ')}'
+      .split(RegExp(r'\s+'))
+      .where((w) => w.isNotEmpty)
+      .length;
+  final secs = (15 + words / 3).clamp(20, 60);
+  return Duration(seconds: (secs / 5).ceil() * 5);
+}
+
 /// One quiz session (QUESTION PAGE), with instant answer feedback
-/// (ANSWER PAGE): timer, hearts, Kad Kuasa power cards, read-aloud.
+/// (ANSWER PAGE): optional timer, hearts, Kad Kuasa power cards, read-aloud.
 class QuizScreen extends StatefulWidget {
   const QuizScreen({
     super.key,
     required this.title,
     required this.subtitle,
     required this.questions,
-    this.unit,
+    this.reserve = const [],
+    this.topic,
     this.practice = false,
     this.mode,
+    this.timed = true,
   });
 
   final String title;
   final String subtitle;
   final List<Question> questions;
 
-  /// The unit level being played, or null for mixed practice.
-  final int? unit;
+  /// Spare questions from the same pool that the Skip card swaps in.
+  final List<Question> reserve;
+
+  /// Timed mode (Quizizz-style countdown per question) or Untimed mode
+  /// (Duolingo-style, self-paced).
+  final bool timed;
+
+  /// The topic level being played, or null for mixed practice.
+  final int? topic;
 
   /// Practice rounds cost no hearts and restore one at the end.
   final bool practice;
@@ -42,18 +63,33 @@ class QuizScreen extends StatefulWidget {
   State<QuizScreen> createState() => _QuizScreenState();
 }
 
-class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
+class _QuizScreenState extends State<QuizScreen>
+    with TickerProviderStateMixin, WidgetsBindingObserver {
+  late final List<Question> _questions = [...widget.questions];
+  late final List<Question> _reserve = [...widget.reserve];
   int _index = 0;
   int? _picked;
   bool _answered = false;
   bool _timedOut = false;
   int _correct = 0;
+
+  /// Questions skipped with no spare to swap in; they don't count.
+  int _dropped = 0;
+
+  /// Options faded out by 50:50 or struck by a Second Chance.
   final Set<int> _removed = {};
-  String? _hint;
-  bool _usedTime = false;
+
+  /// The card played on this question (one per question).
+  PowerCard? _cardUsed;
+  bool _secondChanceArmed = false;
+  String? _notice;
   Timer? _timer;
   int _tenths = 0;
   int _limitTenths = 300;
+
+  /// The countdown holds while the app is in the background or a dialog is
+  /// open, so time isn't lost to things that aren't the question.
+  bool _paused = false;
   String? _support;
   late final AnimationController _confetti = AnimationController(
     vsync: this,
@@ -64,34 +100,37 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
     duration: const Duration(milliseconds: 420),
   );
 
-  Question get _q => widget.questions[_index];
+  Question get _q => _questions[_index];
   AppState get _state => AppScope.read(context);
 
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _startTimer();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _timer?.cancel();
     _confetti.dispose();
     _shake.dispose();
     super.dispose();
   }
 
-  int _limitFor(Question q) => switch (q.type) {
-    'KBAT' || 'Question Choices' || 'Picture' => 450,
-    _ => 300,
-  };
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    _paused = state != AppLifecycleState.resumed;
+  }
 
   void _startTimer() {
     _timer?.cancel();
-    _limitTenths = _limitFor(_q);
+    if (!widget.timed) return;
+    _limitTenths = questionTimeLimit(_q).inMilliseconds ~/ 100;
     _tenths = _limitTenths;
     _timer = Timer.periodic(const Duration(milliseconds: 100), (t) {
-      if (!mounted) return;
+      if (!mounted || _paused) return;
       setState(() => _tenths--);
       if (_tenths <= 0) {
         t.cancel();
@@ -101,11 +140,35 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
     });
   }
 
+  /// Clears everything that belongs to one question.
+  void _resetQuestionState() {
+    _answered = false;
+    _picked = null;
+    _timedOut = false;
+    _removed.clear();
+    _cardUsed = null;
+    _secondChanceArmed = false;
+    _notice = null;
+    _support = null;
+  }
+
   void _submit(int? option) {
     if (_answered) return;
-    _timer?.cancel();
     final s = _state;
     final correct = option == _q.answer;
+    // Second Chance: a wrong pick is struck out and the learner tries again.
+    // Running out of time still ends the question.
+    if (!correct && option != null && _secondChanceArmed) {
+      HapticFeedback.heavyImpact();
+      _shake.forward(from: 0);
+      setState(() {
+        _secondChanceArmed = false;
+        _removed.add(option);
+        _notice = 'Second Chance saved you! That option is out. Pick again.';
+      });
+      return;
+    }
+    _timer?.cancel();
     setState(() {
       _answered = true;
       _picked = option;
@@ -127,19 +190,13 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
   void _continue() {
     final s = _state;
     final outOfHearts = !widget.practice && s.hearts == 0;
-    if (outOfHearts || _index == widget.questions.length - 1) {
+    if (outOfHearts || _index == _questions.length - 1) {
       _finish(outOfHearts: outOfHearts);
       return;
     }
     setState(() {
       _index++;
-      _answered = false;
-      _picked = null;
-      _timedOut = false;
-      _removed.clear();
-      _hint = null;
-      _usedTime = false;
-      _support = null;
+      _resetQuestionState();
     });
     _startTimer();
   }
@@ -147,9 +204,10 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
   void _finish({required bool outOfHearts}) {
     _timer?.cancel();
     final s = _state;
-    final answered = outOfHearts ? _index + 1 : widget.questions.length;
+    final reached = outOfHearts ? _index + 1 : _questions.length;
+    final answered = reached - _dropped;
     final result = s.finishSession(
-      unit: widget.unit,
+      topic: widget.topic,
       correct: _correct,
       total: answered,
       outOfHearts: outOfHearts,
@@ -175,6 +233,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
 
   Future<bool> _confirmQuit() async {
     if (_index == 0 && !_answered) return true;
+    _paused = true;
     final quit = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
@@ -193,19 +252,25 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
         ],
       ),
     );
+    _paused = false;
     return quit ?? false;
   }
 
   // ------------------------------------------------------- power cards ---
+  /// Skip either swaps in a spare question or, with none left, drops this
+  /// one from the score; it is refused only if nothing would be left to
+  /// score.
+  bool get _canSkip =>
+      _reserve.isNotEmpty || _questions.length - _dropped > 1;
+
+  bool _canPlay(PowerCard c) =>
+      !_answered &&
+      _cardUsed == null &&
+      (c != PowerCard.skip || _canSkip);
+
   void _useCard(PowerCard c) {
-    if (_answered) return;
+    if (!_canPlay(c)) return;
     final s = _state;
-    final allowed = switch (c) {
-      PowerCard.fiftyFifty => _removed.isEmpty,
-      PowerCard.extraTime => !_usedTime,
-      PowerCard.hint => _hint == null,
-    };
-    if (!allowed) return;
     if (!s.useCard(c)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('No cards left. Earn more from missions and practice games!')),
@@ -213,30 +278,57 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
       return;
     }
     HapticFeedback.selectionClick();
-    setState(() {
-      switch (c) {
-        case PowerCard.fiftyFifty:
-          final wrong = [
-            for (var i = 0; i < _q.options.length; i++)
-              if (i != _q.answer) i,
-          ]..shuffle();
+    switch (c) {
+      case PowerCard.fiftyFifty:
+        final wrong = [
+          for (var i = 0; i < _q.options.length; i++)
+            if (i != _q.answer && !_removed.contains(i)) i,
+        ]..shuffle();
+        setState(() {
+          _cardUsed = c;
           _removed.addAll(wrong.take(2));
-        case PowerCard.extraTime:
-          _usedTime = true;
-          _tenths += 100;
-          _limitTenths += 100;
-        case PowerCard.hint:
-          _hint = AppScope.contentOf(context).supportingSentence(_q) ??
-              'Look for the key ${_q.type == 'Name' ? 'name' : 'term'} from Unit ${_q.unit}’s notes; one option matches them exactly.';
-      }
+        });
+      case PowerCard.secondChance:
+        setState(() {
+          _cardUsed = c;
+          _secondChanceArmed = true;
+          _notice = 'Second Chance ready: if your first pick is wrong, you can try again without losing a heart.';
+        });
+      case PowerCard.skip:
+        _skip();
+    }
+  }
+
+  void _skip() {
+    if (_reserve.isNotEmpty) {
+      setState(() {
+        _questions[_index] = _reserve.removeAt(0);
+        _resetQuestionState();
+        _notice = 'Skipped! Here’s a fresh question.';
+      });
+      _startTimer();
+      return;
+    }
+    // No spare question: this one simply doesn't count.
+    _timer?.cancel();
+    _dropped++;
+    if (_index == _questions.length - 1) {
+      _finish(outOfHearts: false);
+      return;
+    }
+    setState(() {
+      _index++;
+      _resetQuestionState();
+      _notice = 'Skipped! That question won’t count toward your score.';
     });
+    _startTimer();
   }
 
   // ------------------------------------------------------------- build ---
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final total = widget.questions.length;
+    final total = _questions.length;
     return PopScope(
       canPop: false,
       onPopInvokedWithResult: (didPop, _) async {
@@ -302,11 +394,11 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
                             ),
                           ),
                           child: Column(
-                            key: ValueKey(_index),
+                            key: ValueKey(_q.id),
                             children: [
                               _mascotAndCards(s),
                               _questionCard(total),
-                              if (_hint != null && !_answered) _hintCard(),
+                              if (_notice != null && !_answered) _noticeCard(),
                               const SizedBox(height: 14),
                               for (var i = 0; i < _q.options.length; i++)
                                 _OptionTile(
@@ -379,59 +471,63 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
               ],
             ),
           ),
-          Semantics(
-            label: '$secs seconds left',
-            child: Container(
-              width: 116,
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              decoration: BoxDecoration(
-                color: AppColors.creamLight,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: low ? AppColors.wrong : AppColors.gold, width: 1.4),
-                boxShadow: [
-                  BoxShadow(
-                    color: (low ? AppColors.wrong : AppColors.gold).withValues(alpha: 0.25),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
-              child: Column(
+          if (widget.timed) _countdown(secs, low: low) else const _UntimedPill(),
+        ],
+      ),
+    );
+  }
+
+  Widget _countdown(int secs, {required bool low}) {
+    return Semantics(
+      label: '$secs seconds left',
+      child: Container(
+        width: 116,
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+        decoration: BoxDecoration(
+          color: AppColors.creamLight,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: low ? AppColors.wrong : AppColors.gold, width: 1.4),
+          boxShadow: [
+            BoxShadow(
+              color: (low ? AppColors.wrong : AppColors.gold).withValues(alpha: 0.25),
+              blurRadius: 10,
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        low ? Icons.alarm_rounded : Icons.timer_outlined,
-                        color: low ? AppColors.wrong : AppColors.goldDeep,
-                        size: 22,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '00:${secs.toString().padLeft(2, '0')}',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: low ? AppColors.wrong : AppColors.ink,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
+                  Icon(
+                    low ? Icons.alarm_rounded : Icons.timer_outlined,
+                    color: low ? AppColors.wrong : AppColors.goldDeep,
+                    size: 22,
                   ),
-                  ),
-                  const SizedBox(height: 5),
-                  GoldProgressBar(
-                    value: _tenths / _limitTenths,
-                    height: 6,
-                    track: AppColors.line,
-                    color: low ? AppColors.wrong : null,
+                  const SizedBox(width: 4),
+                  Text(
+                    '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: low ? AppColors.wrong : AppColors.ink,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 5),
+            GoldProgressBar(
+              value: _tenths / _limitTenths,
+              height: 6,
+              track: AppColors.line,
+              color: low ? AppColors.wrong : null,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -460,27 +556,21 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
               const SizedBox(height: 4),
               Row(
                 children: [
-                  _PowerCardButton(
-                    icon: Icons.balance_rounded,
-                    label: '50:50',
-                    count: s.powerCards[PowerCard.fiftyFifty] ?? 0,
-                    enabled: !_answered && _removed.isEmpty,
-                    onTap: () => _useCard(PowerCard.fiftyFifty),
-                  ),
-                  _PowerCardButton(
-                    icon: Icons.more_time_rounded,
-                    label: '+10s',
-                    count: s.powerCards[PowerCard.extraTime] ?? 0,
-                    enabled: !_answered && !_usedTime,
-                    onTap: () => _useCard(PowerCard.extraTime),
-                  ),
-                  _PowerCardButton(
-                    icon: Icons.lightbulb_rounded,
-                    label: 'Hint',
-                    count: s.powerCards[PowerCard.hint] ?? 0,
-                    enabled: !_answered && _hint == null,
-                    onTap: () => _useCard(PowerCard.hint),
-                  ),
+                  for (final c in PowerCard.values)
+                    _PowerCardButton(
+                      key: ValueKey('card-${c.name}'),
+                      icon: switch (c) {
+                        PowerCard.fiftyFifty => Icons.balance_rounded,
+                        PowerCard.secondChance => Icons.shield_rounded,
+                        PowerCard.skip => Icons.skip_next_rounded,
+                      },
+                      label: c.short,
+                      name: c.label,
+                      count: s.powerCards[c] ?? 0,
+                      enabled: _canPlay(c),
+                      active: _cardUsed == c && !_answered,
+                      onTap: () => _useCard(c),
+                    ),
                 ],
               ),
             ],
@@ -549,7 +639,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    'Unit ${_q.unit} · ${_q.type}',
+                    'Topic ${_q.topic} · ${_q.type}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
@@ -580,7 +670,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
     );
   }
 
-  Widget _hintCard() => Padding(
+  Widget _noticeCard() => Padding(
     padding: const EdgeInsets.only(top: 12),
     child: Container(
       padding: const EdgeInsets.all(12),
@@ -592,11 +682,11 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.lightbulb_rounded, color: AppColors.goldDeep),
+          const Icon(Icons.auto_awesome_rounded, color: AppColors.goldDeep),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
-              _hint!,
+              _notice!,
               style: const TextStyle(fontSize: 14, height: 1.35, fontStyle: FontStyle.italic),
             ),
           ),
@@ -624,7 +714,8 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
     final praise = const ['Excellent!', 'Well done!', 'Brilliant!', 'Spot on!'];
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(20, 16, 20, 16 + MediaQuery.paddingOf(context).bottom * 0),
+      // The SafeArea below handles the bottom inset.
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       decoration: BoxDecoration(
         color: bg,
         border: Border(top: BorderSide(color: color.withValues(alpha: 0.5), width: 2)),
@@ -653,7 +744,8 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
                 ),
                 if (right)
                   Text(
-                    '+10 XP',
+                    // Practice rounds earn half XP (see AppState.finishSession).
+                    widget.practice ? '+5 XP' : '+10 XP',
                     style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 16),
                   )
                 else if (!widget.practice)
@@ -716,7 +808,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
             const SizedBox(height: 12),
             TactileButton(
               key: const ValueKey('continue'),
-              label: _index == widget.questions.length - 1 ||
+              label: _index == _questions.length - 1 ||
                       (!widget.practice && AppScope.of(context).hearts == 0)
                   ? 'See Results'
                   : 'Next',
@@ -880,30 +972,70 @@ class _OptionTile extends StatelessWidget {
   }
 }
 
+/// Shown where the countdown sits in Timed mode.
+class _UntimedPill extends StatelessWidget {
+  const _UntimedPill();
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: 'Untimed mode',
+    child: Container(
+      width: 116,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+      decoration: BoxDecoration(
+        color: AppColors.creamLight,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: AppColors.line, width: 1.4),
+      ),
+      child: const FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.self_improvement_rounded, color: AppColors.goldDeep, size: 22),
+            SizedBox(width: 4),
+            Text(
+              'Untimed',
+              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class _PowerCardButton extends StatelessWidget {
   const _PowerCardButton({
+    super.key,
     required this.icon,
     required this.label,
+    required this.name,
     required this.count,
     required this.enabled,
+    required this.active,
     required this.onTap,
   });
 
   final IconData icon;
   final String label;
+  final String name;
   final int count;
   final bool enabled;
+
+  /// This card is the one played on the current question.
+  final bool active;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final active = enabled && count > 0;
+    final usable = enabled && count > 0;
     return Tooltip(
-      message: '$label power card ($count left)',
+      message: '$name power card ($count left)',
       child: Bouncy(
         onTap: enabled ? onTap : null,
         child: Opacity(
-          opacity: active ? 1 : 0.45,
+          opacity: usable || active ? 1 : 0.45,
           child: Container(
             width: 50,
             height: 62,
@@ -915,7 +1047,10 @@ class _PowerCardButton extends StatelessWidget {
                 colors: [Color(0xFFFBEFD3), Color(0xFFEBD3A0)],
               ),
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.goldDeep, width: 1.4),
+              border: Border.all(
+                color: active ? AppColors.correct : AppColors.goldDeep,
+                width: active ? 2.4 : 1.4,
+              ),
             ),
             child: Stack(
               clipBehavior: Clip.none,

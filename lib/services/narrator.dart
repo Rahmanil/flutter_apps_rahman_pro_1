@@ -16,7 +16,7 @@ class Narrator extends ChangeNotifier {
   bool available = true;
 
   String title = '';
-  int? unit;
+  int? topic;
   List<String> chunks = const [];
   int index = 0;
   bool playing = false;
@@ -56,13 +56,13 @@ class Narrator extends ChangeNotifier {
   }
 
   /// Loads a new track without starting it.
-  void load({required String title, required List<String> chunks, int? unit}) {
-    if (this.unit == unit && this.title == title && chunks.length == this.chunks.length) {
+  void load({required String title, required List<String> chunks, int? topic}) {
+    if (this.topic == topic && this.title == title && chunks.length == this.chunks.length) {
       return;
     }
     stop();
     this.title = title;
-    this.unit = unit;
+    this.topic = topic;
     this.chunks = chunks;
     index = 0;
     notifyListeners();

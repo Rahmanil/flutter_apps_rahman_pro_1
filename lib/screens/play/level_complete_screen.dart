@@ -92,11 +92,11 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
                       style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w800),
                     ),
                     Text(
-                      r.unit == null ? widget.title : 'Unit ${r.unit}: ${unitTopics[r.unit]}',
+                      r.topic == null ? widget.title : 'Topic ${r.topic}: ${topicById(r.topic!).short}',
                       textAlign: TextAlign.center,
                       style: const TextStyle(color: AppColors.inkSoft, fontSize: 15.5),
                     ),
-                    if (!widget.practice && r.unit != null) ...[
+                    if (!widget.practice && r.topic != null) ...[
                       const SizedBox(height: 14),
                       Row(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -142,19 +142,19 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
                       ],
                     ),
                     const SizedBox(height: 14),
-                    if (r.unlockedUnit != null)
+                    if (r.unlockedTopic != null)
                       _Banner(
                         icon: Icons.lock_open_rounded,
                         color: AppColors.correct,
-                        text: 'Unit ${r.unlockedUnit} unlocked: ${unitTopics[r.unlockedUnit]}',
+                        text: 'Topic ${r.unlockedTopic} unlocked: ${topicById(r.unlockedTopic!).short}',
                       ),
-                    if (!r.passed && !widget.practice && r.unit != null)
+                    if (!r.passed && !widget.practice && r.topic != null)
                       _Banner(
                         icon: Icons.info_outline_rounded,
                         color: AppColors.goldDeep,
                         text: widget.outOfHearts
                             ? 'You ran out of hearts. Practise to earn one back, or review the notes and try again.'
-                            : 'Score 60% or more to complete this unit. Review the notes and try again!',
+                            : 'Score 60% or more to complete this topic. Review the notes and try again!',
                       ),
                     if (widget.practice)
                       const _Banner(
@@ -166,7 +166,7 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
                       _Banner(
                         icon: Icons.style_rounded,
                         color: AppColors.goldDeep,
-                        text: 'Power Card earned: ${_cardName(widget.bonusCard!)}!',
+                        text: 'Power Card earned: ${widget.bonusCard!.label}!',
                       ),
                     for (final b in r.newBadges)
                       _Banner(
@@ -191,22 +191,22 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
                       ],
                     ),
                     const SizedBox(height: 22),
-                    if (r.unlockedUnit != null && s.hearts > 0) ...[
+                    if (r.unlockedTopic != null && s.hearts > 0) ...[
                       TactileButton(
-                        label: 'Start Unit ${r.unlockedUnit}',
+                        label: 'Start Topic ${r.unlockedTopic}',
                         icon: Icons.play_arrow_rounded,
                         style: TactileStyle.green,
                         onPressed: () {
-                          startUnitQuiz(context, r.unlockedUnit!, replace: true);
+                          startTopicQuiz(context, r.unlockedTopic!, replace: true);
                         },
                       ),
                       const SizedBox(height: 10),
-                    ] else if (r.unit != null && !r.passed && s.hearts > 0) ...[
+                    ] else if (r.topic != null && !r.passed && s.hearts > 0) ...[
                       TactileButton(
                         label: 'Try Again',
                         icon: Icons.replay_rounded,
                         onPressed: () {
-                          startUnitQuiz(context, r.unit!, replace: true);
+                          startTopicQuiz(context, r.topic!, replace: true);
                         },
                       ),
                       const SizedBox(height: 10),
@@ -238,12 +238,6 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
     );
   }
 }
-
-String _cardName(PowerCard c) => switch (c) {
-  PowerCard.fiftyFifty => '50:50',
-  PowerCard.extraTime => '+10s Time',
-  PowerCard.hint => 'Hint',
-};
 
 class _StatBox extends StatelessWidget {
   const _StatBox({

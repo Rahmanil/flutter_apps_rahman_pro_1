@@ -49,13 +49,16 @@ class _MatchingGameScreenState extends State<MatchingGameScreen> {
   void initState() {
     super.initState();
     final usable = MatchingGameScreen.usable(widget.pool)..shuffle(_rnd);
-    // Avoid two questions sharing the same answer text in one round.
+    // Avoid two questions sharing the same answer text in one game.
     final seen = <String>{};
-    _questions = [
+    final unique = [
       for (final q in usable)
         if (seen.add(q.correctText.toLowerCase())) q,
-    ].take(rounds * pairsPerRound).toList();
-    _setupRound();
+    ];
+    // Only whole rounds, so the last round isn't a lone pair.
+    final whole = math.min(rounds, unique.length ~/ pairsPerRound) * pairsPerRound;
+    _questions = unique.take(whole).toList();
+    if (_questions.isNotEmpty) _setupRound();
   }
 
   int get _totalPairs => _questions.length;
@@ -108,7 +111,7 @@ class _MatchingGameScreenState extends State<MatchingGameScreen> {
   void _finish() {
     final s = AppScope.read(context);
     final result = s.finishSession(
-      unit: null,
+      topic: null,
       correct: _firstTry,
       total: _totalPairs,
       outOfHearts: false,
@@ -274,7 +277,7 @@ class _NotEnough extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(32),
         child: Text(
-          'Unlock more units to play this game.',
+          'Unlock more topics to play this game.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 17),
         ),

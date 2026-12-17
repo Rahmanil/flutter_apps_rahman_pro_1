@@ -8,6 +8,7 @@ import '../../widgets/common.dart';
 import '../audio/audio_screen.dart';
 import '../play/quiz_launcher.dart';
 import '../play/quiz_screen.dart';
+import 'notes_poster_screen.dart';
 import 'notes_screen.dart';
 
 /// Reads one unit's notes as scannable section cards.
@@ -31,6 +32,9 @@ class _NoteReaderScreenState extends State<NoteReaderScreen> {
   final _scroll = ScrollController();
   final _keys = <int, GlobalKey>{};
   bool _marked = false;
+
+  /// The topic (game level) this unit belongs to.
+  int get _topic => topicOfUnit(widget.unit);
 
   @override
   void initState() {
@@ -63,14 +67,18 @@ class _NoteReaderScreenState extends State<NoteReaderScreen> {
     final p = _scroll.position;
     if (p.maxScrollExtent <= 0 || p.pixels >= p.maxScrollExtent * 0.5) {
       _marked = true;
-      AppScope.read(context).markNoteRead(widget.unit);
+      AppScope.read(context).markNoteRead(_topic);
     }
   }
 
+  void _openPoster() => Navigator.of(context).push(
+    MaterialPageRoute(builder: (_) => NotesPosterScreen(unit: widget.unit)),
+  );
+
   void _playQuiz() {
     final s = AppScope.read(context);
-    if (s.isUnlocked(widget.unit)) {
-      startUnitQuiz(context, widget.unit);
+    if (s.isUnlocked(_topic)) {
+      startTopicQuiz(context, _topic);
       return;
     }
     // Locked units: a heart-free practice round on this unit's questions.
@@ -91,13 +99,13 @@ class _NoteReaderScreenState extends State<NoteReaderScreen> {
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
     final notes = AppScope.contentOf(context).notesFor(widget.unit);
-    final saved = s.bookmarks.contains(widget.unit);
+    final saved = s.bookmarks.contains(_topic);
     final words = notes.sections.fold<int>(
       0,
       (n, sec) => n + sec.items.fold<int>(0, (m, i) => m + i.text.split(' ').length),
     );
     final minutes = (words / 200).ceil();
-    final unlocked = s.isUnlocked(widget.unit);
+    final unlocked = s.isUnlocked(_topic);
 
     return Scaffold(
       body: PatternBackground(
@@ -114,10 +122,15 @@ class _NoteReaderScreenState extends State<NoteReaderScreen> {
               ),
               actions: [
                 IconButton(
+                  tooltip: 'Unit poster',
+                  icon: const Icon(Icons.image_rounded),
+                  onPressed: _openPoster,
+                ),
+                IconButton(
                   tooltip: 'Listen',
                   icon: const Icon(Icons.headphones_rounded),
                   onPressed: () => Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => AudioScreen(unit: widget.unit)),
+                    MaterialPageRoute(builder: (_) => AudioScreen(topic: _topic)),
                   ),
                 ),
                 IconButton(
@@ -126,7 +139,7 @@ class _NoteReaderScreenState extends State<NoteReaderScreen> {
                     saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
                     color: AppColors.goldDeep,
                   ),
-                  onPressed: () => s.toggleBookmark(widget.unit),
+                  onPressed: () => s.toggleBookmark(_topic),
                 ),
               ],
             ),
@@ -163,9 +176,19 @@ class _NoteReaderScreenState extends State<NoteReaderScreen> {
                         children: [
                           _meta(Icons.segment_rounded, '${notes.sections.length} sections'),
                           _meta(Icons.schedule_rounded, '~$minutes min read'),
-                          if (s.notesEverRead.contains(widget.unit))
+                          if (s.notesEverRead.contains(_topic))
                             _meta(Icons.check_circle_rounded, 'Read'),
                         ],
+                      ),
+                      const SizedBox(height: 12),
+                      TactileButton(
+                        key: const ValueKey('open-poster'),
+                        label: 'Unit Poster',
+                        icon: Icons.image_rounded,
+                        style: TactileStyle.cream,
+                        height: 42,
+                        fontSize: 15.5,
+                        onPressed: _openPoster,
                       ),
                     ],
                   ),
@@ -208,7 +231,7 @@ class _NoteReaderScreenState extends State<NoteReaderScreen> {
                       const SizedBox(height: 4),
                       Text(
                         unlocked
-                            ? 'Play the Unit ${widget.unit} level to earn XP and stars.'
+                            ? 'Play the Topic $_topic level to earn XP and stars.'
                             : 'This level is still locked, so you’ll play a practice round with Unit ${widget.unit}’s questions.',
                         textAlign: TextAlign.center,
                         style: const TextStyle(color: AppColors.inkSoft),

@@ -5,6 +5,8 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../models/content.dart';
+
 /// Explorer characters from the character page.
 enum Character {
   tariq(
@@ -37,7 +39,33 @@ enum Character {
   final String avatar;
 }
 
-enum PowerCard { fiftyFifty, extraTime, hint }
+/// Kad Kuasa. Each one works on every question type, in Timed and Untimed
+/// mode alike; a learner may play one card per question.
+enum PowerCard {
+  /// Removes two wrong options.
+  fiftyFifty('50:50', '50:50'),
+
+  /// A wrong first pick is crossed out instead of costing a heart, and the
+  /// learner picks again.
+  secondChance('2nd Try', 'Second Chance'),
+
+  /// Swaps the question for a fresh one (or drops it from the score).
+  skip('Skip', 'Skip');
+
+  const PowerCard(this.short, this.label);
+
+  /// Fits on the in-quiz card button.
+  final String short;
+  final String label;
+
+  /// Reads a saved card name, mapping the retired cards (+10s, Hint) onto
+  /// their replacements so saved counts carry over.
+  static PowerCard? fromSaved(String name) => switch (name) {
+    'extraTime' => secondChance,
+    'hint' => skip,
+    _ => values.where((c) => c.name == name).firstOrNull,
+  };
+}
 
 class UnitProgress {
   UnitProgress({this.stars = 0, this.bestAccuracy = 0, this.attempts = 0});
@@ -96,7 +124,7 @@ class Post {
     required this.id,
     required this.author,
     required this.avatar,
-    required this.unit,
+    required this.topic,
     required this.kind,
     required this.text,
     required this.at,
@@ -110,7 +138,7 @@ class Post {
     id: j['id'] as String,
     author: j['author'] as String,
     avatar: j['avatar'] as String,
-    unit: j['unit'] as int,
+    topic: j['topic'] as int? ?? topicOfUnit(j['unit'] as int),
     kind: PostKind.values.byName(j['kind'] as String),
     text: j['text'] as String,
     at: DateTime.parse(j['at'] as String),
@@ -126,7 +154,7 @@ class Post {
   final String id;
   final String author;
   final String avatar;
-  final int unit;
+  final int topic;
   final PostKind kind;
   final String text;
   final DateTime at;
@@ -139,7 +167,7 @@ class Post {
     'id': id,
     'author': author,
     'avatar': avatar,
-    'unit': unit,
+    'topic': topic,
     'kind': kind.name,
     'text': text,
     'at': at.toIso8601String(),
@@ -153,23 +181,23 @@ class Post {
 /// Result of finishing a quiz session, shown on the level-complete screen.
 class SessionResult {
   const SessionResult({
-    required this.unit,
+    required this.topic,
     required this.correct,
     required this.total,
     required this.xpEarned,
     required this.stars,
     required this.passed,
-    required this.unlockedUnit,
+    required this.unlockedTopic,
     required this.newBadges,
   });
 
-  final int? unit;
+  final int? topic;
   final int correct;
   final int total;
   final int xpEarned;
   final int stars;
   final bool passed;
-  final int? unlockedUnit;
+  final int? unlockedTopic;
   final List<String> newBadges;
 
   double get accuracy => total == 0 ? 0 : correct / total;
@@ -205,10 +233,10 @@ class AppState extends ChangeNotifier {
   DateTime _heartsAt = DateTime.now();
   final Map<PowerCard, int> powerCards = {
     PowerCard.fiftyFifty: 1,
-    PowerCard.extraTime: 1,
-    PowerCard.hint: 1,
+    PowerCard.secondChance: 1,
+    PowerCard.skip: 1,
   };
-  final Map<int, UnitProgress> units = {};
+  final Map<int, UnitProgress> topicProgress = {};
   final Set<String> activeDays = {};
   final Set<int> bookmarks = {};
   final Set<int> notesEverRead = {};
@@ -226,6 +254,13 @@ class AppState extends ChangeNotifier {
   // ---- settings ----
   bool soundOn = true;
   double narrationRate = 0.5;
+
+  /// Last challenge mode picked: true for Timed (countdown per question),
+  /// false for Untimed (self-paced).
+  bool timedMode = true;
+
+  /// City used for the prayer times and qibla on the Home page.
+  String prayerCity = 'Kuala Lumpur';
 
   // ------------------------------------------------------------ helpers ---
   DateTime get now => _clock();
@@ -321,22 +356,22 @@ class AppState extends ChangeNotifier {
   void _markActive() => activeDays.add(todayKey);
 
   // ------------------------------------------------------------ progress ---
-  UnitProgress progressOf(int unit) => units[unit] ?? UnitProgress();
+  UnitProgress progressOf(int topic) => topicProgress[topic] ?? UnitProgress();
 
-  bool isUnlocked(int unit) => unit == 1 || progressOf(unit - 1).completed;
+  bool isUnlocked(int topic) => topic == 1 || progressOf(topic - 1).completed;
 
-  int get completedUnits =>
-      units.values.where((u) => u.completed).length;
+  int get completedTopics =>
+      topicProgress.values.where((u) => u.completed).length;
 
   /// The first unit not yet completed (the learner's current level).
-  int get currentUnit {
-    for (var u = 1; u <= 15; u++) {
+  int get currentTopic {
+    for (var u = 1; u <= topicCount; u++) {
       if (!progressOf(u).completed) return u;
     }
-    return 15;
+    return topicCount;
   }
 
-  double get courseProgress => completedUnits / 15;
+  double get courseProgress => completedTopics / topicCount;
 
   String get rank {
     if (xp >= 3000) return 'Orientalist Sage';
@@ -369,7 +404,7 @@ class AppState extends ChangeNotifier {
 
   /// Records a finished quiz session and returns the summary to show.
   SessionResult finishSession({
-    required int? unit,
+    required int? topic,
     required int correct,
     required int total,
     required bool outOfHearts,
@@ -389,8 +424,8 @@ class AppState extends ChangeNotifier {
 
     int? unlocked;
     var stars = 0;
-    if (unit != null && !practice) {
-      final p = units.putIfAbsent(unit, UnitProgress.new);
+    if (topic != null && !practice) {
+      final p = topicProgress.putIfAbsent(topic, UnitProgress.new);
       final wasCompleted = p.completed;
       p.attempts++;
       if (passed) {
@@ -398,23 +433,23 @@ class AppState extends ChangeNotifier {
         p.stars = max(p.stars, stars);
         p.bestAccuracy = max(p.bestAccuracy, accuracy);
         if (!wasCompleted) {
-          _bump('unitsCompleted');
-          if (unit < 15) unlocked = unit + 1;
+          _bump('topicsCompleted');
+          if (topic < topicCount) unlocked = topic + 1;
         }
       }
-      if (unit == 1 && accuracy >= 0.8 && !outOfHearts) _bump('unit1High');
+      if (topic == 1 && accuracy >= 0.8 && !outOfHearts) _bump('topic1High');
     }
     if (practice) restoreHeart();
     final newBadges = _checkBadges();
     _save();
     return SessionResult(
-      unit: unit,
+      topic: topic,
       correct: correct,
       total: total,
       xpEarned: earned,
       stars: stars,
       passed: passed,
-      unlockedUnit: unlocked,
+      unlockedTopic: unlocked,
       newBadges: newBadges,
     );
   }
@@ -432,19 +467,19 @@ class AppState extends ChangeNotifier {
   }
 
   // --------------------------------------------------------------- notes ---
-  void toggleBookmark(int unit) {
-    bookmarks.contains(unit) ? bookmarks.remove(unit) : bookmarks.add(unit);
+  void toggleBookmark(int topic) {
+    bookmarks.contains(topic) ? bookmarks.remove(topic) : bookmarks.add(topic);
     _save();
   }
 
-  void markNoteRead(int unit) {
+  void markNoteRead(int topic) {
     final list = (today['notesRead'] as List?)?.cast<int>() ?? <int>[];
-    if (!list.contains(unit)) {
-      today['notesRead'] = [...list, unit];
+    if (!list.contains(topic)) {
+      today['notesRead'] = [...list, topic];
       final wk = (thisWeek['notesRead'] as List?)?.cast<int>() ?? <int>[];
-      if (!wk.contains(unit)) thisWeek['notesRead'] = [...wk, unit];
+      if (!wk.contains(topic)) thisWeek['notesRead'] = [...wk, topic];
     }
-    notesEverRead.add(unit);
+    notesEverRead.add(topic);
     _markActive();
     _checkBadges();
     _save();
@@ -453,8 +488,8 @@ class AppState extends ChangeNotifier {
   int get notesReadToday => (today['notesRead'] as List?)?.length ?? 0;
   int get notesReadThisWeek => (thisWeek['notesRead'] as List?)?.length ?? 0;
 
-  void markListened(int unit) {
-    listenedUnits.add('$unit');
+  void markListened(int topic) {
+    listenedUnits.add('$topic');
     _bump('listened');
     _markActive();
     _checkBadges();
@@ -475,14 +510,14 @@ class AppState extends ChangeNotifier {
   }
 
   // ----------------------------------------------------------- community ---
-  void addPost({required int unit, required PostKind kind, required String text}) {
+  void addPost({required int topic, required PostKind kind, required String text}) {
     posts.insert(
       0,
       Post(
         id: '${now.microsecondsSinceEpoch}',
         author: name,
         avatar: character?.avatar ?? Character.tariq.avatar,
-        unit: unit,
+        topic: topic,
         kind: kind,
         text: text,
         at: now,
@@ -513,14 +548,14 @@ class AppState extends ChangeNotifier {
 
   // -------------------------------------------------------------- badges ---
   static const badgeInfo = <String, (String, String)>{
-    'first_steps': ('First Steps', 'Complete your first unit'),
-    'perfect': ('Flawless', 'Score 100% on a unit'),
+    'first_steps': ('First Steps', 'Complete your first topic'),
+    'perfect': ('Flawless', 'Score 100% on a topic'),
     'streak3': ('On Fire', 'Reach a 3-day streak'),
     'streak7': ('Unstoppable', 'Reach a 7-day streak'),
-    'bookworm': ('Bookworm', 'Read notes from 5 units'),
+    'bookworm': ('Bookworm', 'Read notes from 5 topics'),
     'listener': ('Good Listener', 'Listen to a voice note'),
-    'halfway': ('Halfway There', 'Complete 8 units'),
-    'grand': ('Grand Scholar', 'Complete all 15 units'),
+    'halfway': ('Halfway There', 'Complete 5 topics'),
+    'grand': ('Grand Scholar', 'Complete all 9 topics'),
     'voice': ('Community Voice', 'Share a post'),
     'xp1000': ('XP Hunter', 'Earn 1,000 XP'),
   };
@@ -531,14 +566,14 @@ class AppState extends ChangeNotifier {
       if (cond && badges.add(id)) earned.add(id);
     }
 
-    check('first_steps', completedUnits >= 1);
-    check('perfect', units.values.any((u) => u.stars >= 3));
+    check('first_steps', completedTopics >= 1);
+    check('perfect', topicProgress.values.any((u) => u.stars >= 3));
     check('streak3', streak >= 3);
     check('streak7', streak >= 7);
     check('bookworm', notesEverRead.length >= 5);
     check('listener', listenedUnits.isNotEmpty);
-    check('halfway', completedUnits >= 8);
-    check('grand', completedUnits >= 15);
+    check('halfway', completedTopics >= 5);
+    check('grand', completedTopics >= topicCount);
     check('voice', posts.any((p) => p.mine));
     check('xp1000', xp >= 1000);
     return [for (final id in earned) badgeInfo[id]!.$1];
@@ -551,7 +586,7 @@ class AppState extends ChangeNotifier {
     this.email = email;
     if (name.isNotEmpty) this.name = name;
     if (this.name.isEmpty) this.name = email.split('@').first;
-    if (isNew && units.isEmpty && xp == 0) joinedAt = now;
+    if (isNew && topicProgress.isEmpty && xp == 0) joinedAt = now;
     _seedPosts();
     _save();
   }
@@ -576,6 +611,16 @@ class AppState extends ChangeNotifier {
     _save();
   }
 
+  void setPrayerCity(String city) {
+    prayerCity = city;
+    _save();
+  }
+
+  void setTimedMode(bool timed) {
+    timedMode = timed;
+    _save();
+  }
+
   void setNarrationRate(double r) {
     narrationRate = r;
     _save();
@@ -590,9 +635,9 @@ class AppState extends ChangeNotifier {
     _heartsAt = now;
     powerCards
       ..[PowerCard.fiftyFifty] = 1
-      ..[PowerCard.extraTime] = 1
-      ..[PowerCard.hint] = 1;
-    units.clear();
+      ..[PowerCard.secondChance] = 1
+      ..[PowerCard.skip] = 1;
+    topicProgress.clear();
     activeDays.clear();
     bookmarks.clear();
     notesEverRead.clear();
@@ -614,7 +659,7 @@ class AppState extends ChangeNotifier {
         id: 'seed-1',
         author: 'OrienQuest Team',
         avatar: 'assets/images/logo.png',
-        unit: 1,
+        topic: 1,
         kind: PostKind.tip,
         text:
             'Remember the three interdependent features in Edward Said’s definition of orientalism: an academic discipline, a style of thought based on the Orient/Occident distinction, and a Western style for dominating the Orient. Try writing each in your own words!',
@@ -625,7 +670,7 @@ class AppState extends ChangeNotifier {
         id: 'seed-2',
         author: 'OrienQuest Team',
         avatar: 'assets/images/logo.png',
-        unit: 6,
+        topic: 4,
         kind: PostKind.question,
         text:
             'Discussion: why did the martyrdom of many Qurrāʾ at the Battle of Yamāmah push ʿUmar to urge Abū Bakr to compile the Qurʾān? Share your answer below.',
@@ -667,7 +712,8 @@ class AppState extends ChangeNotifier {
     'hearts': _hearts,
     'heartsAt': _heartsAt.toIso8601String(),
     'powerCards': {for (final e in powerCards.entries) e.key.name: e.value},
-    'units': {for (final e in units.entries) '${e.key}': e.value.toJson()},
+    'schema': 2,
+    'topics': {for (final e in topicProgress.entries) '${e.key}': e.value.toJson()},
     'activeDays': activeDays.toList(),
     'bookmarks': bookmarks.toList(),
     'notesEverRead': notesEverRead.toList(),
@@ -679,6 +725,8 @@ class AppState extends ChangeNotifier {
     'posts': [for (final p in posts) p.toJson()],
     'soundOn': soundOn,
     'narrationRate': narrationRate,
+    'timedMode': timedMode,
+    'prayerCity': prayerCity,
   };
 
   void _load() {
@@ -700,17 +748,46 @@ class AppState extends ChangeNotifier {
       totalAnswered = j['totalAnswered'] as int? ?? 0;
       _hearts = j['hearts'] as int? ?? maxHearts;
       _heartsAt = DateTime.tryParse(j['heartsAt'] as String? ?? '') ?? now;
-      (j['powerCards'] as Map<String, dynamic>? ?? {}).forEach((k, v) {
-        final card = PowerCard.values.asNameMap()[k];
-        if (card != null) powerCards[card] = v as int;
-      });
-      (j['units'] as Map<String, dynamic>? ?? {}).forEach((k, v) {
-        units[int.parse(k)] = UnitProgress.fromJson(v as Map<String, dynamic>);
-      });
+      final savedCards = j['powerCards'] as Map<String, dynamic>?;
+      if (savedCards != null) {
+        for (final c in PowerCard.values) {
+          powerCards[c] = 0;
+        }
+        savedCards.forEach((k, v) {
+          final card = PowerCard.fromSaved(k);
+          if (card != null) powerCards[card] = powerCards[card]! + (v as int);
+        });
+      }
+      // Schema 1 kept progress per syllabus unit (1–15); schema 2 keeps it
+      // per topic (1–9), so older saves are carried over unit by unit.
+      final fromUnits = (j['schema'] as int? ?? 1) < 2;
+      if (fromUnits) {
+        final old = <int, UnitProgress>{
+          for (final e in (j['units'] as Map<String, dynamic>? ?? {}).entries)
+            int.parse(e.key): UnitProgress.fromJson(e.value as Map<String, dynamic>),
+        };
+        for (final t in topics) {
+          final parts = [for (final u in t.units) old[u] ?? UnitProgress()];
+          if (parts.every((p) => p.completed)) {
+            topicProgress[t.id] = UnitProgress(
+              stars: parts.map((p) => p.stars).reduce(min),
+              bestAccuracy: parts.map((p) => p.bestAccuracy).reduce(min),
+              attempts: parts.map((p) => p.attempts).reduce(max),
+            );
+          }
+        }
+      } else {
+        (j['topics'] as Map<String, dynamic>? ?? {}).forEach((k, v) {
+          topicProgress[int.parse(k)] = UnitProgress.fromJson(v as Map<String, dynamic>);
+        });
+      }
+      int topicOf(int n) => fromUnits ? topicOfUnit(n) : n;
       activeDays.addAll((j['activeDays'] as List? ?? []).cast<String>());
-      bookmarks.addAll((j['bookmarks'] as List? ?? []).cast<int>());
-      notesEverRead.addAll((j['notesEverRead'] as List? ?? []).cast<int>());
-      listenedUnits.addAll((j['listened'] as List? ?? []).cast<String>());
+      bookmarks.addAll([for (final n in (j['bookmarks'] as List? ?? []).cast<int>()) topicOf(n)]);
+      notesEverRead.addAll([for (final n in (j['notesEverRead'] as List? ?? []).cast<int>()) topicOf(n)]);
+      listenedUnits.addAll([
+        for (final n in (j['listened'] as List? ?? []).cast<String>()) '${topicOf(int.parse(n))}',
+      ]);
       (j['daily'] as Map<String, dynamic>? ?? {}).forEach((k, v) {
         _daily[k] = Map<String, dynamic>.from(v as Map);
       });
@@ -725,6 +802,8 @@ class AppState extends ChangeNotifier {
       ]);
       soundOn = j['soundOn'] as bool? ?? true;
       narrationRate = (j['narrationRate'] as num?)?.toDouble() ?? 0.5;
+      timedMode = j['timedMode'] as bool? ?? true;
+      prayerCity = j['prayerCity'] as String? ?? prayerCity;
     } catch (e) {
       debugPrint('OrienQuest: could not read saved progress ($e)');
     }
