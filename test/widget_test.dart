@@ -98,6 +98,34 @@ void main() {
     expect(s.character, Character.tariq);
   });
 
+  testWidgets('Personal Info renames the learner and closes cleanly', (tester) async {
+    phone(tester);
+    final s = await state();
+    s.signIn(name: 'Tariq', email: 't@example.com');
+    s.chooseCharacter(Character.tariq);
+    await tester.pumpWidget(OrienQuestApp(state: s, content: content, narrator: Narrator()));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+
+    await tester.scrollUntilVisible(
+      find.text('Personal Info'),
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Personal Info'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.widgetWithText(TextField, 'Tariq'), 'Layla Scholar');
+    await tester.tap(find.text('Save'));
+    // The closing animation must not touch a disposed text controller.
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Personal Info'), findsOneWidget); // back on the menu
+    expect(s.name, 'Layla Scholar');
+    await tester.pump(const Duration(seconds: 1));
+  });
+
   testWidgets('answering a question shows instant feedback', (tester) async {
     phone(tester);
     final s = await state();

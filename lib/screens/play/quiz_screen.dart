@@ -471,62 +471,63 @@ class _QuizScreenState extends State<QuizScreen>
               ],
             ),
           ),
-          if (!widget.timed)
-            const _UntimedPill()
-          else
-          Semantics(
-            label: '$secs seconds left',
-            child: Container(
-              width: 116,
-              padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-              decoration: BoxDecoration(
-                color: AppColors.creamLight,
-                borderRadius: BorderRadius.circular(22),
-                border: Border.all(color: low ? AppColors.wrong : AppColors.gold, width: 1.4),
-                boxShadow: [
-                  BoxShadow(
-                    color: (low ? AppColors.wrong : AppColors.gold).withValues(alpha: 0.25),
-                    blurRadius: 10,
-                  ),
-                ],
-              ),
-              child: Column(
+          if (widget.timed) _countdown(secs, low: low) else const _UntimedPill(),
+        ],
+      ),
+    );
+  }
+
+  Widget _countdown(int secs, {required bool low}) {
+    return Semantics(
+      label: '$secs seconds left',
+      child: Container(
+        width: 116,
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
+        decoration: BoxDecoration(
+          color: AppColors.creamLight,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: low ? AppColors.wrong : AppColors.gold, width: 1.4),
+          boxShadow: [
+            BoxShadow(
+              color: (low ? AppColors.wrong : AppColors.gold).withValues(alpha: 0.25),
+              blurRadius: 10,
+            ),
+          ],
+        ),
+        child: Column(
+          children: [
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(
-                        low ? Icons.alarm_rounded : Icons.timer_outlined,
-                        color: low ? AppColors.wrong : AppColors.goldDeep,
-                        size: 22,
-                      ),
-                      const SizedBox(width: 4),
-                      Text(
-                        '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}',
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w800,
-                          color: low ? AppColors.wrong : AppColors.ink,
-                          fontFeatures: const [FontFeature.tabularFigures()],
-                        ),
-                      ),
-                    ],
+                  Icon(
+                    low ? Icons.alarm_rounded : Icons.timer_outlined,
+                    color: low ? AppColors.wrong : AppColors.goldDeep,
+                    size: 22,
                   ),
-                  ),
-                  const SizedBox(height: 5),
-                  GoldProgressBar(
-                    value: _tenths / _limitTenths,
-                    height: 6,
-                    track: AppColors.line,
-                    color: low ? AppColors.wrong : null,
+                  const SizedBox(width: 4),
+                  Text(
+                    '${secs ~/ 60}:${(secs % 60).toString().padLeft(2, '0')}',
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      color: low ? AppColors.wrong : AppColors.ink,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
                 ],
               ),
             ),
-          ),
-        ],
+            const SizedBox(height: 5),
+            GoldProgressBar(
+              value: _tenths / _limitTenths,
+              height: 6,
+              track: AppColors.line,
+              color: low ? AppColors.wrong : null,
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -713,7 +714,8 @@ class _QuizScreenState extends State<QuizScreen>
     final praise = const ['Excellent!', 'Well done!', 'Brilliant!', 'Spot on!'];
     return Container(
       width: double.infinity,
-      padding: EdgeInsets.fromLTRB(20, 16, 20, 16 + MediaQuery.paddingOf(context).bottom * 0),
+      // The SafeArea below handles the bottom inset.
+      padding: const EdgeInsets.fromLTRB(20, 16, 20, 16),
       decoration: BoxDecoration(
         color: bg,
         border: Border(top: BorderSide(color: color.withValues(alpha: 0.5), width: 2)),
@@ -742,7 +744,8 @@ class _QuizScreenState extends State<QuizScreen>
                 ),
                 if (right)
                   Text(
-                    '+10 XP',
+                    // Practice rounds earn half XP (see AppState.finishSession).
+                    widget.practice ? '+5 XP' : '+10 XP',
                     style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 16),
                   )
                 else if (!widget.practice)

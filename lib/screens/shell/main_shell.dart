@@ -75,11 +75,7 @@ class _MainShellState extends State<MainShell> {
             ),
         ],
       ),
-      bottomNavigationBar: _BottomBar(
-        current: _tab,
-        onSelect: _select,
-        badges: const {},
-      ),
+      bottomNavigationBar: _BottomBar(current: _tab, onSelect: _select),
     );
   }
 }
@@ -139,15 +135,10 @@ class MissionBox extends StatelessWidget {
 }
 
 class _BottomBar extends StatelessWidget {
-  const _BottomBar({
-    required this.current,
-    required this.onSelect,
-    required this.badges,
-  });
+  const _BottomBar({required this.current, required this.onSelect});
 
   final AppTab current;
   final ValueChanged<AppTab> onSelect;
-  final Map<AppTab, int> badges;
 
   @override
   Widget build(BuildContext context) {
@@ -174,7 +165,6 @@ class _BottomBar extends StatelessWidget {
               child: _NavItem(
                 tab: t,
                 active: t == current,
-                badge: badges[t] ?? 0,
                 onTap: () => onSelect(t),
               ),
             ),
@@ -188,13 +178,11 @@ class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.tab,
     required this.active,
-    required this.badge,
     required this.onTap,
   });
 
   final AppTab tab;
   final bool active;
-  final int badge;
   final VoidCallback onTap;
 
   @override
@@ -212,22 +200,17 @@ class _NavItem extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Badge(
-                isLabelVisible: badge > 0,
-                label: Text('$badge'),
-                backgroundColor: AppColors.heart,
-                child: AnimatedScale(
-                  scale: active ? 1.18 : 1,
-                  duration: const Duration(milliseconds: 200),
-                  curve: Curves.easeOutBack,
-                  child: Icon(
-                    tab.icon,
-                    color: color,
-                    size: 27,
-                    shadows: active
-                        ? const [Shadow(color: Color(0xAAFFE8B0), blurRadius: 14)]
-                        : null,
-                  ),
+              AnimatedScale(
+                scale: active ? 1.18 : 1,
+                duration: const Duration(milliseconds: 200),
+                curve: Curves.easeOutBack,
+                child: Icon(
+                  tab.icon,
+                  color: color,
+                  size: 27,
+                  shadows: active
+                      ? const [Shadow(color: Color(0xAAFFE8B0), blurRadius: 14)]
+                      : null,
                 ),
               ),
               const SizedBox(height: 4),

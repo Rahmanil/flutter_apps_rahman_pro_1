@@ -72,7 +72,7 @@ class ContentRepository {
   }
 
   /// The sentence in the unit's notes that best supports [q]'s answer, used
-  /// for the "From the notes" explanation and the Hint power card.
+  /// for the "From the notes" explanation after each answer and the posters.
   String? supportingSentence(Question q) {
     final words = _keywords('${q.text} ${q.correctText}');
     final answerWords = _keywords(q.correctText);

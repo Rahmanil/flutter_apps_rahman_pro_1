@@ -25,7 +25,7 @@ class AudioScreen extends StatefulWidget {
 
 class _AudioScreenState extends State<AudioScreen>
     with SingleTickerProviderStateMixin {
-  late int _unit = widget.topic;
+  late int _topic = widget.topic;
   bool _showQueue = false;
   bool _shuffle = false;
   final Set<int> _credited = {};
@@ -40,7 +40,7 @@ class _AudioScreenState extends State<AudioScreen>
   void initState() {
     super.initState();
     _narrator.rate = AppScope.read(context).narrationRate;
-    _load(_unit);
+    _load(_topic);
     _narrator.addListener(_onNarrator);
   }
 
@@ -53,11 +53,11 @@ class _AudioScreenState extends State<AudioScreen>
     super.dispose();
   }
 
-  void _load(int unit) {
-    final notes = AppScope.contentOf(context).notesForTopic(unit);
+  void _load(int topic) {
+    final notes = AppScope.contentOf(context).notesForTopic(topic);
     _narrator.load(
-      title: topicById(unit).title,
-      unit: unit,
+      title: topicById(topic).title,
+      topic: topic,
       chunks: Narrator.chunk(notes.paragraphs),
     );
   }
@@ -70,23 +70,23 @@ class _AudioScreenState extends State<AudioScreen>
       _wave.stop();
     }
     // Halfway through counts as listening (for missions and badges).
-    if (!_credited.contains(_unit) &&
+    if (!_credited.contains(_topic) &&
         _narrator.chunks.isNotEmpty &&
         _narrator.index >= _narrator.chunks.length / 2) {
-      _credited.add(_unit);
-      AppScope.read(context).markListened(_unit);
+      _credited.add(_topic);
+      AppScope.read(context).markListened(_topic);
     }
   }
 
   void _finished() {
     if (!mounted) return;
     final s = AppScope.read(context);
-    if (!_credited.contains(_unit)) {
-      _credited.add(_unit);
-      s.markListened(_unit);
+    if (!_credited.contains(_topic)) {
+      _credited.add(_topic);
+      s.markListened(_topic);
     }
     final key = 'dailyVoice@${s.todayKey}';
-    if (widget.dailyMission && _unit == widget.topic && !s.isClaimed(key)) {
+    if (widget.dailyMission && _topic == widget.topic && !s.isClaimed(key)) {
       final card = PowerCard.values[math.Random().nextInt(PowerCard.values.length)];
       s.claim(key, xpReward: 15, card: card);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -94,7 +94,7 @@ class _AudioScreenState extends State<AudioScreen>
       );
     }
     if (_shuffle) {
-      _switchUnit(math.Random().nextInt(topicCount) + 1, autoplay: true);
+      _switchTopic(math.Random().nextInt(topicCount) + 1, autoplay: true);
     }
   }
 
@@ -115,12 +115,12 @@ class _AudioScreenState extends State<AudioScreen>
     );
   }
 
-  void _switchUnit(int unit, {bool autoplay = false}) {
+  void _switchTopic(int topic, {bool autoplay = false}) {
     setState(() {
-      _unit = unit;
+      _topic = topic;
       _showQueue = false;
     });
-    _load(unit);
+    _load(topic);
     if (autoplay) _narrator.play(onFinished: _finished);
   }
 
@@ -128,11 +128,11 @@ class _AudioScreenState extends State<AudioScreen>
     final n = _narrator;
     final target = n.index + delta;
     if (target < 0) {
-      if (_unit > 1) _switchUnit(_unit - 1, autoplay: n.playing);
+      if (_topic > 1) _switchTopic(_topic - 1, autoplay: n.playing);
       return;
     }
     if (target >= n.chunks.length) {
-      if (_unit < topicCount) _switchUnit(_unit + 1, autoplay: n.playing);
+      if (_topic < topicCount) _switchTopic(_topic + 1, autoplay: n.playing);
       return;
     }
     n.seek(target, onFinished: _finished);
@@ -219,7 +219,7 @@ class _AudioScreenState extends State<AudioScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Topic $_unit: ${topicById(_unit).short}',
+                              'Topic $_topic: ${topicById(_topic).short}',
                               style: const TextStyle(
                                 color: AppColors.goldLight,
                                 fontSize: 21,
@@ -229,7 +229,7 @@ class _AudioScreenState extends State<AudioScreen>
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${topicById(_unit).unitLabel} · Voice Note',
+                              '${topicById(_topic).unitLabel} · Voice Note',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -242,11 +242,11 @@ class _AudioScreenState extends State<AudioScreen>
                       ),
                       const SizedBox(width: 10),
                       _GlassIconButton(
-                        icon: s.bookmarks.contains(_unit)
+                        icon: s.bookmarks.contains(_topic)
                             ? Icons.bookmark_rounded
                             : Icons.bookmark_border_rounded,
                         tooltip: 'Bookmark notes',
-                        onTap: () => s.toggleBookmark(_unit),
+                        onTap: () => s.toggleBookmark(_topic),
                       ),
                     ],
                   ),
@@ -451,16 +451,16 @@ class _AudioScreenState extends State<AudioScreen>
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Material(
-              color: Colors.white.withValues(alpha: u == _unit ? 0.2 : 0.08),
+              color: Colors.white.withValues(alpha: u == _topic ? 0.2 : 0.08),
               borderRadius: BorderRadius.circular(16),
               child: ListTile(
                 shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                 leading: CircleAvatar(
-                  backgroundColor: u == _unit ? AppColors.gold : AppColors.cocoaLight,
+                  backgroundColor: u == _topic ? AppColors.gold : AppColors.cocoaLight,
                   child: Text(
                     '$u',
                     style: TextStyle(
-                      color: u == _unit ? AppColors.ink : AppColors.goldLight,
+                      color: u == _topic ? AppColors.ink : AppColors.goldLight,
                       fontWeight: FontWeight.w800,
                     ),
                   ),
@@ -470,10 +470,10 @@ class _AudioScreenState extends State<AudioScreen>
                   style: const TextStyle(color: AppColors.goldLight, fontWeight: FontWeight.w700),
                 ),
                 trailing: Icon(
-                  u == _unit && _narrator.playing ? Icons.graphic_eq_rounded : Icons.play_arrow_rounded,
+                  u == _topic && _narrator.playing ? Icons.graphic_eq_rounded : Icons.play_arrow_rounded,
                   color: AppColors.goldLight,
                 ),
-                onTap: () => _switchUnit(u, autoplay: true),
+                onTap: () => _switchTopic(u, autoplay: true),
               ),
             ),
           ),

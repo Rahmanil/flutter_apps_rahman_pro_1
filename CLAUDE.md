@@ -8,7 +8,7 @@ OrienQuest: a gamified learning app for the Orientalism course (QNR 2043, Units 
 
 - `lib/main.dart` loads prefs and content, then RootGate switches login → character select → `MainShell`.
 - `lib/state/app_state.dart` (`AppState`, a ChangeNotifier) holds all progress: XP, hearts, streak, unit stars and unlocks, missions, posts and badges. It is saved as one JSON blob in SharedPreferences (`orienquest_state_v1`) with a 250 ms debounced save, and reaches widgets through the `AppScope` InheritedNotifier (`lib/state/app_scope.dart`). Its constructor takes an optional `clock` for tests.
-- Content is generated, not hand-written. `assets/data/questions.json` and `assets/data/notes.json` come from `tool/build_content.dart` (run it with pdftotext output, as shown in its header), using the PDFs in `NOTES/` and `lib/QUESTIONS UNTUK GAME ORIENTALIS pdf/`. Regenerate instead of editing the JSON by hand.
+- Content is generated, not hand-written. `assets/data/questions.json` and `assets/data/notes.json` come from `tool/build_content.dart` (run it with pdftotext output, as shown in its header), using the PDFs in `lib/NOTES/` and `lib/QUESTIONS UNTUK GAME ORIENTALIS pdf/`. `assets/data/topic_notes.json` (the slide decks) comes from `tool/build_topic_notes.dart` (from a hand-checked `notes_data.js` that is not in the repo). Regenerate instead of editing the JSON by hand.
 - Note that `Character` (enum) overrides `name` with a display name, so don't use `asNameMap()` with it.
 - Audio is device text-to-speech through `lib/services/narrator.dart` (flutter_tts).
 - Windows desktop builds need Developer Mode (plugin symlinks).
