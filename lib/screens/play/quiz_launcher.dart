@@ -5,11 +5,11 @@ import '../../models/content.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
-import '../notes/note_reader_screen.dart';
+import '../notes/topic_notes_screen.dart';
 import 'quiz_screen.dart';
 
-/// Questions per unit level.
-const unitSessionLength = 10;
+/// Questions per topic level.
+const topicSessionLength = 10;
 
 /// Questions per practice round (no hearts lost; restores a heart).
 const practiceSessionLength = 6;
@@ -110,22 +110,22 @@ Future<bool?> chooseChallengeMode(BuildContext context, {required String title})
   );
 }
 
-/// Launches a unit level, or explains how to get hearts back.
-Future<void> startUnitQuiz(BuildContext context, int unit, {bool replace = false}) async {
+/// Launches a topic level, or explains how to get hearts back.
+Future<void> startTopicQuiz(BuildContext context, int topic, {bool replace = false}) async {
   final s = AppScope.read(context);
   if (s.hearts == 0) {
-    await showOutOfHearts(context, unit: unit);
+    await showOutOfHearts(context, topic: topic);
     return;
   }
-  final timed = await chooseChallengeMode(context, title: 'Unit $unit');
+  final timed = await chooseChallengeMode(context, title: 'Topic $topic');
   if (timed == null || !context.mounted) return;
   final content = AppScope.contentOf(context);
-  final session = drawSession(content.questionsForUnit(unit), unitSessionLength);
+  final session = drawSession(content.questionsForTopic(topic), topicSessionLength);
   final route = MaterialPageRoute<void>(
     builder: (_) => QuizScreen(
-      title: 'Unit $unit',
-      subtitle: unitTopics[unit]!,
-      unit: unit,
+      title: 'Topic $topic',
+      subtitle: topicById(topic).short,
+      topic: topic,
       questions: session.questions,
       reserve: session.reserve,
       timed: timed,
@@ -135,7 +135,7 @@ Future<void> startUnitQuiz(BuildContext context, int unit, {bool replace = false
   await (replace ? nav.pushReplacement(route) : nav.push(route));
 }
 
-/// A heart-free practice round over the unlocked units. It is always
+/// A heart-free practice round over the unlocked topics. It is always
 /// untimed: it is a recovery round, not a challenge.
 Future<void> startPractice(
   BuildContext context, {
@@ -146,7 +146,7 @@ Future<void> startPractice(
   final s = AppScope.read(context);
   final content = AppScope.contentOf(context);
   final pool = content.questions
-      .where((q) => s.isUnlocked(q.unit) && (type == null || q.type == type))
+      .where((q) => s.isUnlocked(q.topic) && (type == null || q.type == type))
       .toList();
   final session = drawSession(pool, practiceSessionLength);
   final route = MaterialPageRoute<void>(
@@ -163,7 +163,7 @@ Future<void> startPractice(
   await (replace ? nav.pushReplacement(route) : nav.push(route));
 }
 
-Future<void> showOutOfHearts(BuildContext context, {int? unit}) {
+Future<void> showOutOfHearts(BuildContext context, {int? topic}) {
   final s = AppScope.read(context);
   final wait = s.nextHeartIn;
   return showModalBottomSheet<void>(
@@ -199,16 +199,16 @@ Future<void> showOutOfHearts(BuildContext context, {int? unit}) {
               startPractice(context);
             },
           ),
-          if (unit != null) ...[
+          if (topic != null) ...[
             const SizedBox(height: 10),
             TactileButton(
-              label: 'Review Unit $unit Notes',
+              label: 'Review Topic $topic Notes',
               icon: Icons.menu_book_rounded,
               style: TactileStyle.cream,
               onPressed: () {
                 Navigator.of(sheet).pop();
                 Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => NoteReaderScreen(unit: unit)),
+                  MaterialPageRoute(builder: (_) => TopicNotesScreen(topic: topic)),
                 );
               },
             ),

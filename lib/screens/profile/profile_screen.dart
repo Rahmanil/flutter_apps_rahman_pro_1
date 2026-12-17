@@ -6,7 +6,7 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 import '../character/character_select_screen.dart';
-import '../notes/note_reader_screen.dart';
+import '../notes/topic_notes_screen.dart';
 
 /// "Profile" tab (PROFILE PAGE): avatar, stats, streak, badges, settings.
 class ProfileScreen extends StatelessWidget {
@@ -140,7 +140,7 @@ class ProfileScreen extends StatelessWidget {
               children: [
                 _Tile(Icons.bolt_rounded, '${s.xp}', 'Total XP', AppColors.goldDeep),
                 const SizedBox(width: 8),
-                _Tile(Icons.flag_rounded, '${s.completedUnits}/15', 'Units', AppColors.correct),
+                _Tile(Icons.flag_rounded, '${s.completedTopics}/$topicCount', 'Topics', AppColors.correct),
                 const SizedBox(width: 8),
                 _Tile(Icons.track_changes_rounded, '$accuracy%', 'Accuracy', const Color(0xFF3B78B5)),
                 const SizedBox(width: 8),
@@ -244,7 +244,7 @@ class ProfileScreen extends StatelessWidget {
             children: [
               const Text('Game Progress', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
-              for (var u = 1; u <= 15; u++)
+              for (var u = 1; u <= topicCount; u++)
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: CircleAvatar(
@@ -253,7 +253,7 @@ class ProfileScreen extends StatelessWidget {
                         ? Text('$u', style: const TextStyle(color: AppColors.goldLight, fontWeight: FontWeight.w800))
                         : const Icon(Icons.lock_rounded, color: AppColors.inkSoft, size: 18),
                   ),
-                  title: Text(unitTopics[u]!, style: const TextStyle(fontWeight: FontWeight.w700)),
+                  title: Text(topicById(u).short, style: const TextStyle(fontWeight: FontWeight.w700)),
                   subtitle: Text(
                     s.progressOf(u).attempts == 0
                         ? 'Not played yet'
@@ -298,7 +298,7 @@ class ProfileScreen extends StatelessWidget {
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 20),
                   child: Text(
-                    'Bookmark a topic in the Note tab to find it here.',
+                    'Bookmark a topic in the Notes tab to find it here.',
                     style: TextStyle(color: AppColors.inkSoft),
                   ),
                 ),
@@ -306,12 +306,12 @@ class ProfileScreen extends StatelessWidget {
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.bookmark_rounded, color: AppColors.goldDeep),
-                  title: Text('Unit $u: ${unitTopics[u]}'),
+                  title: Text('Topic $u: ${topicById(u).short}'),
                   trailing: const Icon(Icons.chevron_right_rounded),
                   onTap: () {
                     Navigator.of(sheet).pop();
                     Navigator.of(context).push(
-                      MaterialPageRoute(builder: (_) => NoteReaderScreen(unit: u)),
+                      MaterialPageRoute(builder: (_) => TopicNotesScreen(topic: u)),
                     );
                   },
                 ),
@@ -369,7 +369,7 @@ class ProfileScreen extends StatelessWidget {
                       backgroundColor: AppColors.creamLight,
                       title: const Text('Reset all progress?'),
                       content: const Text(
-                        'This clears your XP, streak, unit stars, missions, badges and bookmarks. Your account, character and posts are kept. This can’t be undone.',
+                        'This clears your XP, streak, topic stars, missions, badges and bookmarks. Your account, character and posts are kept. This can’t be undone.',
                       ),
                       actions: [
                         TextButton(onPressed: () => Navigator.of(d).pop(false), child: const Text('Cancel')),

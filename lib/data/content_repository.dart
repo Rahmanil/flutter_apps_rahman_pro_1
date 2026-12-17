@@ -7,27 +7,41 @@ import '../models/content.dart';
 
 /// Loads the bundled notes and question bank and answers lookups on them.
 class ContentRepository {
-  ContentRepository._(this.questions, this.notes);
+  ContentRepository._(this.questions, this.notes, this.topicNotes);
 
   static Future<ContentRepository> load([AssetBundle? bundle]) async {
     final b = bundle ?? rootBundle;
     final q = jsonDecode(await b.loadString('assets/data/questions.json'));
     final n = jsonDecode(await b.loadString('assets/data/notes.json'));
+    final t = jsonDecode(await b.loadString('assets/data/topic_notes.json'));
     return ContentRepository._(
       [for (final j in q as List) Question.fromJson(j as Map<String, dynamic>)],
       [for (final j in n as List) UnitNotes.fromJson(j as Map<String, dynamic>)],
+      [
+        for (final j in (t as Map<String, dynamic>)['topics'] as List)
+          TopicNotes.fromJson(j as Map<String, dynamic>),
+      ],
     );
   }
 
   final List<Question> questions;
+
+  /// Full text of each unit's slides, used to explain answers.
   final List<UnitNotes> notes;
 
-  static const unitCount = 15;
+  /// The slide-poster study notes, one deck per topic.
+  final List<TopicNotes> topicNotes;
 
   List<Question> questionsForUnit(int unit) =>
       questions.where((q) => q.unit == unit).toList();
 
+  List<Question> questionsForTopic(int topic) =>
+      questions.where((q) => q.topic == topic).toList();
+
   UnitNotes notesFor(int unit) => notes.firstWhere((n) => n.unit == unit);
+
+  TopicNotes notesForTopic(int topic) =>
+      topicNotes.firstWhere((n) => n.topic == topic);
 
   /// A quiz session of up to [count] questions from [pool], with each
   /// question's options shuffled so the answer letter can't be guessed.
@@ -88,22 +102,23 @@ class ContentRepository {
     return best.length > 420 ? '${best.substring(0, 417)}…' : best;
   }
 
-  /// Full-text search over the notes: (unit, section heading, excerpt).
-  List<({int unit, String heading, String excerpt})> search(String query) {
+  /// Full-text search over the slide notes: one hit per matching slide.
+  List<({int topic, int slide, String heading, String excerpt})> search(String query) {
     final q = query.trim().toLowerCase();
     if (q.length < 2) return const [];
-    final out = <({int unit, String heading, String excerpt})>[];
-    for (final n in notes) {
-      for (final s in n.sections) {
-        for (final i in s.items) {
-          final t = i.text;
+    final out = <({int topic, int slide, String heading, String excerpt})>[];
+    for (final n in topicNotes) {
+      for (var i = 0; i < n.slides.length; i++) {
+        final slide = n.slides[i];
+        for (final t in slide.plainText) {
           final at = t.toLowerCase().indexOf(q);
           if (at < 0) continue;
           final start = max(0, at - 60);
           final end = min(t.length, at + q.length + 80);
           out.add((
-            unit: n.unit,
-            heading: s.heading,
+            topic: n.topic,
+            slide: i,
+            heading: NoteSlide.plain(slide.title ?? topicById(n.topic).short),
             excerpt:
                 '${start > 0 ? '…' : ''}${t.substring(start, end)}${end < t.length ? '…' : ''}',
           ));

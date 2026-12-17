@@ -7,7 +7,7 @@ import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 
 /// "Sharing Corner" tab: learners share tips, summaries, reflections and
-/// questions tagged by unit. Posts are stored on this device.
+/// questions tagged by topic. Posts are stored on this device.
 class SharingCornerScreen extends StatefulWidget {
   const SharingCornerScreen({super.key});
 
@@ -25,13 +25,14 @@ class _SharingCornerScreenState extends State<SharingCornerScreen> {
     final s = AppScope.of(context);
     final posts = s.posts
         .where((p) =>
-            (_unit == null || p.unit == _unit) &&
+            (_unit == null || p.topic == _unit) &&
             (!_mine || p.mine) &&
             (_kind == null || p.kind == _kind))
         .toList();
 
     return Scaffold(
       backgroundColor: Colors.transparent,
+      floatingActionButtonLocation: FloatingActionButtonLocation.startFloat,
       floatingActionButton: Padding(
         padding: const EdgeInsets.only(bottom: 84),
         child: FloatingActionButton.extended(
@@ -96,8 +97,8 @@ class _SharingCornerScreenState extends State<SharingCornerScreen> {
                       _chip('My Posts', _mine, () => setState(() => _mine = !_mine)),
                       for (final k in PostKind.values)
                         _chip(k.label, _kind == k, () => setState(() => _kind = _kind == k ? null : k)),
-                      for (var u = 1; u <= 15; u++)
-                        _chip('Unit $u', _unit == u, () => setState(() => _unit = _unit == u ? null : u)),
+                      for (var u = 1; u <= topicCount; u++)
+                        _chip('Topic $u', _unit == u, () => setState(() => _unit = _unit == u ? null : u)),
                     ],
                   ),
                 ),
@@ -235,7 +236,7 @@ class PostCard extends StatelessWidget {
             spacing: 6,
             children: [
               _Tag(text: post.kind.label, color: color),
-              _Tag(text: 'Unit ${post.unit}', color: AppColors.goldDeep),
+              _Tag(text: 'Topic ${post.topic}', color: AppColors.goldDeep),
             ],
           ),
           const SizedBox(height: 8),
@@ -425,7 +426,7 @@ Future<void> showNewPostSheet(BuildContext context, {int? unit}) {
     isScrollControlled: true,
     backgroundColor: AppColors.creamLight,
     showDragHandle: true,
-    builder: (_) => _NewPostSheet(initialUnit: unit ?? AppScope.read(context).currentUnit),
+    builder: (_) => _NewPostSheet(initialUnit: unit ?? AppScope.read(context).currentTopic),
   );
 }
 
@@ -481,12 +482,12 @@ class _NewPostSheetState extends State<_NewPostSheet> {
             const SizedBox(height: 12),
             DropdownButtonFormField<int>(
               initialValue: _unit,
-              decoration: const InputDecoration(labelText: 'Unit tag'),
+              decoration: const InputDecoration(labelText: 'Topic tag'),
               items: [
-                for (var u = 1; u <= 15; u++)
+                for (var u = 1; u <= topicCount; u++)
                   DropdownMenuItem(
                     value: u,
-                    child: Text('Unit $u · ${unitTopics[u]}', overflow: TextOverflow.ellipsis),
+                    child: Text('Topic $u · ${topicById(u).short}', overflow: TextOverflow.ellipsis),
                   ),
               ],
               isExpanded: true,
@@ -504,7 +505,7 @@ class _NewPostSheetState extends State<_NewPostSheet> {
                 hintText: switch (_kind) {
                   PostKind.tip => 'A study tip that helped you…',
                   PostKind.summary => 'Summarise a key idea in your own words…',
-                  PostKind.reflection => 'What did this unit make you think about?',
+                  PostKind.reflection => 'What did this topic make you think about?',
                   PostKind.question => 'Ask other learners a question…',
                 },
               ),
@@ -516,7 +517,7 @@ class _NewPostSheetState extends State<_NewPostSheet> {
               onPressed: ready
                   ? () {
                       AppScope.read(context).addPost(
-                        unit: _unit,
+                        topic: _unit,
                         kind: _kind,
                         text: _text.text.trim(),
                       );

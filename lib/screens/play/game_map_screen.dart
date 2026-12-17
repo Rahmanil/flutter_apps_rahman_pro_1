@@ -9,10 +9,14 @@ import '../../widgets/app_logo.dart';
 import '../../widgets/common.dart';
 import 'quiz_launcher.dart';
 
-/// Level selection (GAME PAGE): a winding path through Units 1–15.
+/// Level selection (GAME PAGE): a winding path through the 9 topics. It is
+/// the Game tab ([embedded]) and can also be pushed as its own page.
 class GameMapScreen extends StatefulWidget {
-  const GameMapScreen({super.key, required this.initialUnit});
-  final int initialUnit;
+  const GameMapScreen({super.key, this.initialTopic, this.embedded = false});
+  final int? initialTopic;
+
+  /// Shown as a tab: no back button.
+  final bool embedded;
 
   @override
   State<GameMapScreen> createState() => _GameMapScreenState();
@@ -20,13 +24,13 @@ class GameMapScreen extends StatefulWidget {
 
 class _GameMapScreenState extends State<GameMapScreen>
     with SingleTickerProviderStateMixin {
-  late int _selected = widget.initialUnit;
+  late int _selected = widget.initialTopic ?? AppScope.read(context).currentTopic;
   late final AnimationController _pulse = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 1600),
   )..repeat(reverse: true);
   late final ScrollController _scroll = ScrollController(
-    initialScrollOffset: math.max(0, _PathMap.offsetFor(widget.initialUnit)),
+    initialScrollOffset: math.max(0, _PathMap.offsetFor(_selected)),
   );
 
   @override
@@ -54,12 +58,14 @@ class _GameMapScreenState extends State<GameMapScreen>
                     children: [
                       Row(
                         children: [
-                          IconButton(
+                          if (!widget.embedded)
+                            IconButton(
                             tooltip: 'Back',
                             onPressed: () => Navigator.of(context).pop(),
                             icon: const Icon(Icons.arrow_back_ios_new_rounded,
                                 color: AppColors.goldLight),
                           ),
+                          if (widget.embedded) const SizedBox(width: 6),
                           const AppLogo(),
                           const SizedBox(width: 8),
                           const Expanded(
@@ -67,7 +73,7 @@ class _GameMapScreenState extends State<GameMapScreen>
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'LEARNING PATH',
+                                  'ORIENTALISM QUEST',
                                   style: TextStyle(
                                     fontFamily: AppText.serif,
                                     color: AppColors.goldLight,
@@ -76,7 +82,7 @@ class _GameMapScreenState extends State<GameMapScreen>
                                   ),
                                 ),
                                 Text(
-                                  'Orientalism Quest · Units 1–15',
+                                  'Orientalism Subject Education',
                                   style: TextStyle(color: AppColors.goldLight, fontSize: 12.5),
                                 ),
                               ],
@@ -128,6 +134,7 @@ class _GameMapScreenState extends State<GameMapScreen>
                 ),
               ),
               Padding(
+                // As a tab, SafeArea already leaves room for the bottom bar.
                 padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
                 child: GlassPanel(
                   child: AnimatedSwitcher(
@@ -137,7 +144,7 @@ class _GameMapScreenState extends State<GameMapScreen>
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Level $_selected: ${unitTopics[_selected]}',
+                          'Level $_selected: ${topicById(_selected).short}',
                           style: const TextStyle(
                             color: AppColors.goldLight,
                             fontSize: 19,
@@ -147,8 +154,8 @@ class _GameMapScreenState extends State<GameMapScreen>
                         const SizedBox(height: 4),
                         Text(
                           unlocked
-                              ? unitBlurbs[_selected]!
-                              : 'Locked: complete Unit ${_selected - 1} first to unlock this level.',
+                              ? topicById(_selected).blurb
+                              : 'Locked: complete Level ${_selected - 1} first to unlock this level.',
                           style: TextStyle(
                             color: AppColors.goldLight.withValues(alpha: 0.9),
                             fontSize: 14.5,
@@ -161,7 +168,7 @@ class _GameMapScreenState extends State<GameMapScreen>
                                 color: AppColors.goldLight.withValues(alpha: 0.8)),
                             const SizedBox(width: 4),
                             Text(
-                              '${AppScope.contentOf(context).questionsForUnit(_selected).length} questions',
+                              '${topicById(_selected).unitLabel} · ${AppScope.contentOf(context).questionsForTopic(_selected).length} questions',
                               style: TextStyle(
                                 color: AppColors.goldLight.withValues(alpha: 0.8),
                                 fontSize: 13,
@@ -174,7 +181,7 @@ class _GameMapScreenState extends State<GameMapScreen>
                           key: const ValueKey('enter-level'),
                           label: unlocked ? 'Enter' : 'Locked',
                           icon: unlocked ? Icons.play_arrow_rounded : Icons.lock_rounded,
-                          onPressed: unlocked ? () => startUnitQuiz(context, _selected) : null,
+                          onPressed: unlocked ? () => startTopicQuiz(context, _selected) : null,
                         ),
                       ],
                     ),
@@ -201,7 +208,7 @@ class _GameMapScreenState extends State<GameMapScreen>
           children: [
             Text('How to play', style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800)),
             SizedBox(height: 12),
-            _GuideLine(Icons.route_rounded, 'Each level is one unit of the syllabus. Finish a unit with 60% or more to unlock the next.'),
+            _GuideLine(Icons.route_rounded, 'Each level is one topic of the syllabus (9 in all). Finish a level with 60% or more to unlock the next.'),
             _GuideLine(Icons.favorite_rounded, 'You have 5 hearts. A wrong answer costs one; they refill over time or through a practice round.'),
             _GuideLine(Icons.timer_rounded, 'Pick Timed or Untimed before each level. In Timed mode, longer questions get more time, and running out of time counts as a wrong answer. Untimed mode lets you take as long as you need.'),
             _GuideLine(Icons.style_rounded, 'Kad Kuasa (Power Cards), one per question: 50:50 removes two wrong options, Second Chance lets you try again after a wrong pick without losing a heart, and Skip swaps in a fresh question.'),
@@ -232,7 +239,7 @@ class _GuideLine extends StatelessWidget {
   );
 }
 
-/// Lays out 15 level nodes on a Duolingo-style zigzag path.
+/// Lays out the level nodes on a winding path.
 class _PathMap extends StatelessWidget {
   const _PathMap({
     required this.selected,
@@ -252,15 +259,15 @@ class _PathMap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final current = s.currentUnit;
+    final current = s.currentTopic;
     return LayoutBuilder(
       builder: (context, c) {
         final w = c.maxWidth;
         final positions = [
-          for (var i = 0; i < 15; i++)
+          for (var i = 0; i < topicCount; i++)
             Offset(w / 2 + math.sin(i * 0.85) * w * 0.26, top + i * rowHeight),
         ];
-        final height = top + 14 * rowHeight + 70;
+        final height = top + (topicCount - 1) * rowHeight + 70;
         final cp = positions[current - 1];
         final mascotLeft = cp.dx < w / 2;
         return SizedBox(
@@ -272,7 +279,7 @@ class _PathMap extends StatelessWidget {
                 child: CustomPaint(
                   painter: _PathPainter(
                     positions: positions,
-                    doneUpTo: s.completedUnits,
+                    doneUpTo: s.completedTopics,
                   ),
                 ),
               ),
@@ -302,7 +309,7 @@ class _PathMap extends StatelessWidget {
                   ),
                 ),
               ),
-              for (var i = 0; i < 15; i++)
+              for (var i = 0; i < topicCount; i++)
                 Positioned(
                   left: positions[i].dx - 38,
                   top: positions[i].dy - 38,

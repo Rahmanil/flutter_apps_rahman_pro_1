@@ -4,14 +4,14 @@ import '../../models/content.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
-import '../../widgets/app_logo.dart';
 import '../../widgets/common.dart';
+import '../../widgets/prayer_card.dart';
 import '../audio/audio_screen.dart';
-import 'game_map_screen.dart';
+import '../missions/missions_screen.dart';
 import 'game_modes.dart';
 
-/// "Play Game" tab: the home page (HOME PAGE). The unit-by-unit learning path
-/// lives in [GameMapScreen], reached through the quest banner.
+/// "Home" tab (HOME PAGE): greeting, prayer times and qibla, the Daily Voice
+/// Mission and the four practice mini-games.
 class PlayHomeScreen extends StatelessWidget {
   const PlayHomeScreen({super.key});
 
@@ -31,7 +31,7 @@ class PlayHomeScreen extends StatelessWidget {
             const SizedBox(height: 18),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
-              child: _QuestBanner(state: s),
+              child: const PrayerCard(),
             ),
             const SizedBox(height: 18),
             Padding(
@@ -115,98 +115,32 @@ class _Header extends StatelessWidget {
             ],
           ),
         ),
+        IconButton(
+          key: const ValueKey('home-bell'),
+          tooltip: 'Missions',
+          onPressed: () => showMissionsPopup(context),
+          icon: const Icon(Icons.notifications_none_rounded, size: 30, color: AppColors.ink),
+        ),
       ],
     );
   }
 }
 
-/// "ORIENTALISM QUEST" banner with overall progress and Continue button.
-class _QuestBanner extends StatelessWidget {
-  const _QuestBanner({required this.state});
-  final AppState state;
-
-  @override
-  Widget build(BuildContext context) {
-    final pct = (state.courseProgress * 100).round();
-    return GlassPanel(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              const AppLogo(),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'ORIENTALISM\nQUEST',
-                      style: TextStyle(
-                        fontFamily: AppText.serif,
-                        color: AppColors.goldLight,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 23,
-                        height: 1.05,
-                      ),
-                    ),
-                    SizedBox(height: 4),
-                    Text(
-                      'Orientalism Subject Education',
-                      style: TextStyle(color: AppColors.goldLight, fontSize: 13.5),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: GoldProgressBar(
-                  value: state.courseProgress,
-                  height: 24,
-                  label: '$pct% Completed',
-                ),
-              ),
-              const SizedBox(width: 8),
-              const Icon(Icons.star_rounded, color: Color(0xFFF2C75C), size: 28),
-            ],
-          ),
-          const SizedBox(height: 14),
-          TactileButton(
-            label: state.completedUnits == 15
-                ? 'Open Learning Path'
-                : 'Continue: Unit ${state.currentUnit}',
-            icon: Icons.play_arrow_rounded,
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute(
-                builder: (_) => GameMapScreen(initialUnit: state.currentUnit),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// "Daily Voice Mission": a random unit's voice note each day; listening to
+/// "Daily Voice Mission": a random topic's voice note each day; listening to
 /// the end earns a Power Card.
 class _DailyVoiceCard extends StatelessWidget {
   const _DailyVoiceCard({required this.state});
   final AppState state;
 
-  static int unitOfTheDay(AppState s) {
+  static int topicOfTheDay(AppState s) {
     final d = s.now;
     final seed = d.year * 400 + d.month * 31 + d.day;
-    return seed % 15 + 1;
+    return seed % topicCount + 1;
   }
 
   @override
   Widget build(BuildContext context) {
-    final unit = unitOfTheDay(state);
+    final topic = topicOfTheDay(state);
     final key = 'dailyVoice@${state.todayKey}';
     final earned = state.isClaimed(key);
     return CreamCard(
@@ -243,7 +177,7 @@ class _DailyVoiceCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  'Topic: Unit $unit · ${unitTopics[unit]}',
+                  'Topic $topic: ${topicById(topic).short}',
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(fontSize: 14, height: 1.25),
@@ -265,7 +199,7 @@ class _DailyVoiceCard extends StatelessWidget {
                     radius: 20,
                     onPressed: () => Navigator.of(context).push(
                       MaterialPageRoute(
-                        builder: (_) => AudioScreen(unit: unit, dailyMission: true),
+                        builder: (_) => AudioScreen(topic: topic, dailyMission: true),
                       ),
                     ),
                   ),

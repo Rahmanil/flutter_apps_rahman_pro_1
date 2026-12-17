@@ -85,6 +85,124 @@ class MissionsScreen extends StatelessWidget {
   }
 }
 
+/// Opens the missions as a small pop-up card in the bottom-right corner,
+/// just above the Mission box and the bottom bar.
+Future<void> showMissionsPopup(BuildContext context) {
+  return showGeneralDialog<void>(
+    context: context,
+    barrierDismissible: true,
+    barrierLabel: 'Close missions',
+    barrierColor: Colors.black.withValues(alpha: 0.25),
+    transitionDuration: const Duration(milliseconds: 260),
+    pageBuilder: (dialog, _, _) => const _MissionsPopup(),
+    transitionBuilder: (_, anim, _, child) {
+      final curved = CurvedAnimation(parent: anim, curve: Curves.easeOutBack, reverseCurve: Curves.easeIn);
+      return FadeTransition(
+        opacity: anim,
+        child: ScaleTransition(
+          scale: Tween(begin: 0.6, end: 1.0).animate(curved),
+          alignment: Alignment.bottomRight,
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+class _MissionsPopup extends StatelessWidget {
+  const _MissionsPopup();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final size = MediaQuery.sizeOf(context);
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    final now = s.now;
+    final left = DateTime(now.year, now.month, now.day + 1).difference(now);
+    final daysToMonday = 8 - now.weekday;
+    return SafeArea(
+      child: Align(
+        alignment: Alignment.bottomRight,
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(14, 14, 14, 160 + bottom),
+          child: Material(
+            color: AppColors.cream,
+            elevation: 12,
+            shadowColor: Colors.black54,
+            borderRadius: BorderRadius.circular(24),
+            clipBehavior: Clip.antiAlias,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 380,
+                maxHeight: size.height * 0.62,
+              ),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                    color: AppColors.cocoaLight,
+                    child: Row(
+                      children: [
+                        Image.asset('assets/images/streak_fire.png', height: 40),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              const Text(
+                                'Missions',
+                                style: TextStyle(
+                                  fontFamily: AppText.serif,
+                                  color: AppColors.goldLight,
+                                  fontSize: 22,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              Text(
+                                '${s.streak}-day streak · ${s.xp} XP',
+                                style: TextStyle(color: AppColors.goldLight.withValues(alpha: 0.85), fontSize: 12.5),
+                              ),
+                            ],
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: 'Close',
+                          onPressed: () => Navigator.of(context).pop(),
+                          icon: const Icon(Icons.close_rounded, color: AppColors.goldLight),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Flexible(
+                    child: ListView(
+                      shrinkWrap: true,
+                      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+                      children: [
+                        _Header(title: 'Daily', trailing: 'Resets in ${left.inHours}h ${left.inMinutes % 60}m'),
+                        for (final m in missions.where((m) => m.period == MissionPeriod.daily))
+                          _MissionCard(mission: m),
+                        const SizedBox(height: 6),
+                        _Header(
+                          title: 'Weekly',
+                          trailing: 'Resets in $daysToMonday day${daysToMonday == 1 ? '' : 's'}',
+                        ),
+                        for (final m in missions.where((m) => m.period == MissionPeriod.weekly))
+                          _MissionCard(mission: m),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _Chip extends StatelessWidget {
   const _Chip(this.icon, this.text);
   final IconData icon;

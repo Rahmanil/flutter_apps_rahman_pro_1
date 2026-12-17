@@ -39,7 +39,7 @@ enum GameMode {
 Future<void> startGameMode(BuildContext context, GameMode mode) async {
   final s = AppScope.read(context);
   final content = AppScope.contentOf(context);
-  final unlocked = content.questions.where((q) => s.isUnlocked(q.unit)).toList();
+  final unlocked = content.questions.where((q) => s.isUnlocked(q.topic)).toList();
   final type = switch (mode) {
     GameMode.puzzle => 'Question Choices',
     GameMode.fillBlank => 'Fill in the Blank',
@@ -47,7 +47,7 @@ Future<void> startGameMode(BuildContext context, GameMode mode) async {
   };
   if (type != null && !unlocked.any((q) => q.type == type)) {
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Unlock more units to play ${mode.title}.')),
+      SnackBar(content: Text('Unlock more topics to play ${mode.title}.')),
     );
     return;
   }

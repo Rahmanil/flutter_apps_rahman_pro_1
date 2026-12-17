@@ -29,7 +29,7 @@ void main() {
     addTearDown(tester.view.reset);
   }
 
-  testWidgets('log in, choose a character and reach the Play Game home', (tester) async {
+  testWidgets('log in, choose a character and reach the home tabs', (tester) async {
     phone(tester);
     final s = await state();
     await tester.pumpWidget(OrienQuestApp(state: s, content: content, narrator: Narrator()));
@@ -46,27 +46,47 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Welcome, scholar!'), findsOneWidget);
-    // The learning path now lives on the Quest Map, not the home page.
-    expect(find.text('Learning Path'), findsNothing);
-    await tester.tap(find.text('Continue: Unit 1'));
-    await tester.pump(); // The map pulses forever, so it never settles.
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('LEARNING PATH'), findsOneWidget);
-    expect(find.text('Level 1: ${unitTopics[1]}'), findsOneWidget);
-    await tester.tap(find.byTooltip('Back'));
-    await tester.pump();
-    await tester.pump(const Duration(seconds: 1));
-    for (final tab in ['Play Game', 'Note', 'Mission', 'Sharing', 'Profile']) {
+    expect(find.text('Waktu Solat & Arah Qiblat'), findsOneWidget);
+    for (final p in ['Subuh', 'Zohor', 'Asar', 'Maghrib', 'Isyak']) {
+      expect(find.text(p), findsOneWidget);
+    }
+    for (final tab in ['Home', 'Notes', 'Game', 'Sharing', 'Profile']) {
       expect(find.text(tab), findsWidgets);
     }
 
-    await tester.tap(find.text('Note').last);
-    await tester.pumpAndSettle();
-    expect(find.text('Study Notes'), findsOneWidget);
-
-    await tester.tap(find.text('Mission').last);
+    // Mission is a small box above the bottom bar that opens a pop-up.
+    await tester.tap(find.byKey(const ValueKey('mission-box')));
     await tester.pumpAndSettle();
     expect(find.text('Complete 1 Quiz Today'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close'));
+    await tester.pumpAndSettle();
+    expect(find.text('Complete 1 Quiz Today'), findsNothing);
+
+    await tester.tap(find.text('Game').last);
+    await tester.pump(); // The map pulses forever, so it never settles.
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('ORIENTALISM QUEST'), findsOneWidget);
+    expect(find.text('Level 1: ${topics.first.short}'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Level 9')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Level 10')), findsNothing);
+
+    await tester.tap(find.text('Notes').last);
+    await tester.pumpAndSettle();
+    expect(find.text('Study Notes'), findsOneWidget);
+    expect(find.textContaining('TOPIC 2:'), findsOneWidget);
+
+    // Book opens the topic's slide posters.
+    await tester.tap(find.textContaining('TOPIC 1:'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Book').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Topic 1 · Unit 1'), findsOneWidget);
+    expect(find.text('1 / ${content.notesForTopic(1).slides.length}'), findsOneWidget);
+    await tester.tap(find.byTooltip('Next slide'));
+    await tester.pumpAndSettle();
+    expect(find.text('What is an Orientalist?'), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Profile').last);
     await tester.pumpAndSettle();
@@ -92,7 +112,7 @@ void main() {
         narrator: Narrator(),
         child: MaterialApp(
           theme: buildAppTheme(),
-          home: QuizScreen(title: 'Unit 1', subtitle: 'Test', unit: 1, questions: [q]),
+          home: QuizScreen(title: 'Topic 1', subtitle: 'Test', topic: 1, questions: [q]),
         ),
       ),
     );
@@ -138,7 +158,7 @@ void main() {
             home: QuizScreen(
               title: 'Unit 1',
               subtitle: 'Test',
-              unit: 1,
+              topic: 1,
               timed: timed,
               questions: [for (final id in ids) byId(id)],
               reserve: [for (final id in reserve) byId(id)],

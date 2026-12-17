@@ -9,12 +9,12 @@ import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
 
-/// Voice Audio player (AUDIO PAGE): narrates a unit's notes with
+/// Voice Audio player (AUDIO PAGE): narrates a topic's slide notes with
 /// text-to-speech, with transcript and topic queue.
 class AudioScreen extends StatefulWidget {
-  const AudioScreen({super.key, required this.unit, this.dailyMission = false});
+  const AudioScreen({super.key, required this.topic, this.dailyMission = false});
 
-  final int unit;
+  final int topic;
 
   /// Opened from the Daily Voice Mission: finishing earns a Power Card.
   final bool dailyMission;
@@ -25,7 +25,7 @@ class AudioScreen extends StatefulWidget {
 
 class _AudioScreenState extends State<AudioScreen>
     with SingleTickerProviderStateMixin {
-  late int _unit = widget.unit;
+  late int _unit = widget.topic;
   bool _showQueue = false;
   bool _shuffle = false;
   final Set<int> _credited = {};
@@ -54,9 +54,9 @@ class _AudioScreenState extends State<AudioScreen>
   }
 
   void _load(int unit) {
-    final notes = AppScope.contentOf(context).notesFor(unit);
+    final notes = AppScope.contentOf(context).notesForTopic(unit);
     _narrator.load(
-      title: notes.title,
+      title: topicById(unit).title,
       unit: unit,
       chunks: Narrator.chunk(notes.paragraphs),
     );
@@ -86,7 +86,7 @@ class _AudioScreenState extends State<AudioScreen>
       s.markListened(_unit);
     }
     final key = 'dailyVoice@${s.todayKey}';
-    if (widget.dailyMission && _unit == widget.unit && !s.isClaimed(key)) {
+    if (widget.dailyMission && _unit == widget.topic && !s.isClaimed(key)) {
       final card = PowerCard.values[math.Random().nextInt(PowerCard.values.length)];
       s.claim(key, xpReward: 15, card: card);
       ScaffoldMessenger.of(context).showSnackBar(
@@ -94,7 +94,7 @@ class _AudioScreenState extends State<AudioScreen>
       );
     }
     if (_shuffle) {
-      _switchUnit(math.Random().nextInt(15) + 1, autoplay: true);
+      _switchUnit(math.Random().nextInt(topicCount) + 1, autoplay: true);
     }
   }
 
@@ -132,7 +132,7 @@ class _AudioScreenState extends State<AudioScreen>
       return;
     }
     if (target >= n.chunks.length) {
-      if (_unit < 15) _switchUnit(_unit + 1, autoplay: n.playing);
+      if (_unit < topicCount) _switchUnit(_unit + 1, autoplay: n.playing);
       return;
     }
     n.seek(target, onFinished: _finished);
@@ -219,7 +219,7 @@ class _AudioScreenState extends State<AudioScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Unit $_unit: ${unitTopics[_unit]}',
+                              'Topic $_unit: ${topicById(_unit).short}',
                               style: const TextStyle(
                                 color: AppColors.goldLight,
                                 fontSize: 21,
@@ -229,7 +229,7 @@ class _AudioScreenState extends State<AudioScreen>
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              '${n.title} · Voice Note',
+                              '${topicById(_unit).unitLabel} · Voice Note',
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -447,7 +447,7 @@ class _AudioScreenState extends State<AudioScreen>
   Widget _queue() {
     return Column(
       children: [
-        for (var u = 1; u <= 15; u++)
+        for (var u = 1; u <= topicCount; u++)
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Material(
@@ -466,7 +466,7 @@ class _AudioScreenState extends State<AudioScreen>
                   ),
                 ),
                 title: Text(
-                  unitTopics[u]!,
+                  topicById(u).short,
                   style: const TextStyle(color: AppColors.goldLight, fontWeight: FontWeight.w700),
                 ),
                 trailing: Icon(

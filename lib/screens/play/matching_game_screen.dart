@@ -108,7 +108,7 @@ class _MatchingGameScreenState extends State<MatchingGameScreen> {
   void _finish() {
     final s = AppScope.read(context);
     final result = s.finishSession(
-      unit: null,
+      topic: null,
       correct: _firstTry,
       total: _totalPairs,
       outOfHearts: false,
@@ -274,7 +274,7 @@ class _NotEnough extends StatelessWidget {
       child: Padding(
         padding: EdgeInsets.all(32),
         child: Text(
-          'Unlock more units to play this game.',
+          'Unlock more topics to play this game.',
           textAlign: TextAlign.center,
           style: TextStyle(fontSize: 17),
         ),

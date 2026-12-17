@@ -33,7 +33,7 @@ class QuizScreen extends StatefulWidget {
     required this.subtitle,
     required this.questions,
     this.reserve = const [],
-    this.unit,
+    this.topic,
     this.practice = false,
     this.mode,
     this.timed = true,
@@ -50,8 +50,8 @@ class QuizScreen extends StatefulWidget {
   /// (Duolingo-style, self-paced).
   final bool timed;
 
-  /// The unit level being played, or null for mixed practice.
-  final int? unit;
+  /// The topic level being played, or null for mixed practice.
+  final int? topic;
 
   /// Practice rounds cost no hearts and restore one at the end.
   final bool practice;
@@ -207,7 +207,7 @@ class _QuizScreenState extends State<QuizScreen>
     final reached = outOfHearts ? _index + 1 : _questions.length;
     final answered = reached - _dropped;
     final result = s.finishSession(
-      unit: widget.unit,
+      topic: widget.topic,
       correct: _correct,
       total: answered,
       outOfHearts: outOfHearts,
@@ -638,7 +638,7 @@ class _QuizScreenState extends State<QuizScreen>
                     borderRadius: BorderRadius.circular(10),
                   ),
                   child: Text(
-                    'Unit ${_q.unit} · ${_q.type}',
+                    'Topic ${_q.topic} · ${_q.type}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
