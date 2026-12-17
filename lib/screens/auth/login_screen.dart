@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/common.dart';
 
 /// Welcome / log-in screen (FIRST PAGE). Accounts are local profiles: the
@@ -309,21 +310,7 @@ class _FloatingLogo extends StatelessWidget {
       duration: const Duration(milliseconds: 900),
       curve: Curves.elasticOut,
       builder: (_, s, child) => Transform.scale(scale: s, child: child),
-      child: Container(
-        width: 128,
-        height: 150,
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.gold.withValues(alpha: 0.35),
-              blurRadius: 40,
-              spreadRadius: 4,
-            ),
-          ],
-          shape: BoxShape.circle,
-        ),
-        child: Image.asset('assets/images/logo.png', fit: BoxFit.contain),
-      ),
+      child: const AppLogo(size: LogoSize.hero),
     );
   }
 }

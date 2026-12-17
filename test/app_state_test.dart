@@ -111,6 +111,28 @@ void main() {
     expect(again.xp, s.xp);
   });
 
+  test('the Timed/Untimed choice survives a restart', () async {
+    final s = await fresh();
+    expect(s.timedMode, isTrue);
+    s.setTimedMode(false);
+    await s.flush();
+    expect(AppState(prefs, clock: () => now).timedMode, isFalse);
+  });
+
+  test('retired +10s and Hint cards carry over as Second Chance and Skip', () async {
+    SharedPreferences.setMockInitialValues({
+      'orienquest_state_v1':
+          '{"loggedIn":true,"powerCards":{"fiftyFifty":2,"extraTime":3,"hint":4}}',
+    });
+    prefs = await SharedPreferences.getInstance();
+    final s = AppState(prefs, clock: () => now);
+    expect(s.powerCards, {
+      PowerCard.fiftyFifty: 2,
+      PowerCard.secondChance: 3,
+      PowerCard.skip: 4,
+    });
+  });
+
   test('reset clears learning progress but keeps the account', () async {
     final s = await fresh();
     s.signIn(name: 'Tariq', email: 't@example.com');

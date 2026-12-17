@@ -166,7 +166,7 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
                       _Banner(
                         icon: Icons.style_rounded,
                         color: AppColors.goldDeep,
-                        text: 'Power Card earned: ${_cardName(widget.bonusCard!)}!',
+                        text: 'Power Card earned: ${widget.bonusCard!.label}!',
                       ),
                     for (final b in r.newBadges)
                       _Banner(
@@ -238,12 +238,6 @@ class _LevelCompleteScreenState extends State<LevelCompleteScreen>
     );
   }
 }
-
-String _cardName(PowerCard c) => switch (c) {
-  PowerCard.fiftyFifty => '50:50',
-  PowerCard.extraTime => '+10s Time',
-  PowerCard.hint => 'Hint',
-};
 
 class _StatBox extends StatelessWidget {
   const _StatBox({

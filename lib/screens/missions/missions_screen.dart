@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../state/app_scope.dart';
-import '../../state/app_state.dart';
 import '../../state/missions.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/common.dart';
@@ -221,7 +220,7 @@ class _MissionCard extends StatelessWidget {
                         Image.asset('assets/images/power_card.png', height: 16),
                         const SizedBox(width: 3),
                         Text(
-                          _cardLabel(mission.card!),
+                          mission.card!.label,
                           style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
                         ),
                       ],
@@ -251,7 +250,7 @@ class _MissionCard extends StatelessWidget {
                               ScaffoldMessenger.of(context).showSnackBar(
                                 SnackBar(
                                   content: Text(
-                                    'Reward claimed: +${mission.xp} XP${mission.card != null ? ' and a ${_cardLabel(mission.card!)} card' : ''}!',
+                                    'Reward claimed: +${mission.xp} XP${mission.card != null ? ' and a ${mission.card!.label} card' : ''}!',
                                   ),
                                 ),
                               );
@@ -265,9 +264,3 @@ class _MissionCard extends StatelessWidget {
     );
   }
 }
-
-String _cardLabel(PowerCard c) => switch (c) {
-  PowerCard.fiftyFifty => '50:50',
-  PowerCard.extraTime => '+10s',
-  PowerCard.hint => 'Hint',
-};

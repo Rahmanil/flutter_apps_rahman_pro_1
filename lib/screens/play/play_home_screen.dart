@@ -4,32 +4,16 @@ import '../../models/content.dart';
 import '../../state/app_scope.dart';
 import '../../state/app_state.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/common.dart';
 import '../audio/audio_screen.dart';
 import 'game_map_screen.dart';
 import 'game_modes.dart';
-import 'quiz_launcher.dart';
 
-/// "Play Game" tab: the slideable home page (HOME PAGE + learning path).
-class PlayHomeScreen extends StatefulWidget {
+/// "Play Game" tab: the home page (HOME PAGE). The unit-by-unit learning path
+/// lives in [GameMapScreen], reached through the quest banner.
+class PlayHomeScreen extends StatelessWidget {
   const PlayHomeScreen({super.key});
-
-  @override
-  State<PlayHomeScreen> createState() => _PlayHomeScreenState();
-}
-
-class _PlayHomeScreenState extends State<PlayHomeScreen> {
-  late final PageController _pages = PageController(
-    viewportFraction: 0.84,
-    initialPage: AppScope.read(context).currentUnit - 1,
-  );
-  late int _page = AppScope.read(context).currentUnit - 1;
-
-  @override
-  void dispose() {
-    _pages.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,31 +33,6 @@ class _PlayHomeScreenState extends State<PlayHomeScreen> {
               padding: const EdgeInsets.symmetric(horizontal: 18),
               child: _QuestBanner(state: s),
             ),
-            const SizedBox(height: 18),
-            _sectionTitle('Learning Path', 'Swipe through Units 1–15'),
-            SizedBox(
-              height: 262,
-              child: PageView.builder(
-                controller: _pages,
-                itemCount: 15,
-                onPageChanged: (i) => setState(() => _page = i),
-                itemBuilder: (context, i) => AnimatedBuilder(
-                  animation: _pages,
-                  builder: (context, child) {
-                    var delta = 0.0;
-                    if (_pages.position.haveDimensions) {
-                      delta = (_pages.page! - i).abs().clamp(0.0, 1.0);
-                    } else {
-                      delta = i == _page ? 0 : 1;
-                    }
-                    return Transform.scale(scale: 1 - delta * 0.07, child: child);
-                  },
-                  child: _UnitCard(unit: i + 1),
-                ),
-              ),
-            ),
-            const SizedBox(height: 8),
-            _Dots(count: 15, index: _page),
             const SizedBox(height: 18),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 18),
@@ -175,7 +134,7 @@ class _QuestBanner extends StatelessWidget {
         children: [
           Row(
             children: [
-              Image.asset('assets/images/logo.png', height: 64),
+              const AppLogo(),
               const SizedBox(width: 12),
               const Expanded(
                 child: Column(
@@ -218,7 +177,7 @@ class _QuestBanner extends StatelessWidget {
           const SizedBox(height: 14),
           TactileButton(
             label: state.completedUnits == 15
-                ? 'Open Quest Map'
+                ? 'Open Learning Path'
                 : 'Continue: Unit ${state.currentUnit}',
             icon: Icons.play_arrow_rounded,
             onPressed: () => Navigator.of(context).push(
@@ -231,152 +190,6 @@ class _QuestBanner extends StatelessWidget {
       ),
     );
   }
-}
-
-class _UnitCard extends StatelessWidget {
-  const _UnitCard({required this.unit});
-  final int unit;
-
-  @override
-  Widget build(BuildContext context) {
-    final s = AppScope.of(context);
-    final p = s.progressOf(unit);
-    final unlocked = s.isUnlocked(unit);
-    final count = AppScope.contentOf(context).questionsForUnit(unit).length;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-      child: CreamCard(
-        glow: unlocked && !p.completed,
-        padding: const EdgeInsets.fromLTRB(18, 16, 18, 14),
-        onTap: () => Navigator.of(context).push(
-          MaterialPageRoute(builder: (_) => GameMapScreen(initialUnit: unit)),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
-                  decoration: BoxDecoration(
-                    color: unlocked ? AppColors.cocoaLight : AppColors.line,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    'UNIT $unit',
-                    style: TextStyle(
-                      color: unlocked ? AppColors.goldLight : AppColors.inkSoft,
-                      fontWeight: FontWeight.w800,
-                      letterSpacing: 0.8,
-                    ),
-                  ),
-                ),
-                const Spacer(),
-                if (!unlocked)
-                  const Icon(Icons.lock_rounded, color: AppColors.inkSoft)
-                else
-                  _Stars(stars: p.stars),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Text(
-              unitTopics[unit]!,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 19,
-                fontWeight: FontWeight.w800,
-                height: 1.2,
-              ),
-            ),
-            const SizedBox(height: 6),
-            Expanded(
-              child: Text(
-                unitBlurbs[unit]!,
-                maxLines: 3,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: AppColors.inkSoft, fontSize: 14, height: 1.3),
-              ),
-            ),
-            Row(
-              children: [
-                Icon(Icons.quiz_outlined, size: 17, color: AppColors.inkSoft.withValues(alpha: 0.9)),
-                const SizedBox(width: 4),
-                Expanded(
-                  child: Text(
-                    '$count questions',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: AppColors.inkSoft, fontSize: 13),
-                  ),
-                ),
-                const SizedBox(width: 6),
-                SizedBox(
-                  width: 120,
-                  child: TactileButton(
-                    label: !unlocked ? 'Locked' : (p.completed ? 'Replay' : 'Start'),
-                    icon: !unlocked
-                        ? Icons.lock_outline_rounded
-                        : Icons.play_arrow_rounded,
-                    style: unlocked ? TactileStyle.gold : TactileStyle.cream,
-                    height: 42,
-                    fontSize: 15.5,
-                    onPressed: unlocked
-                        ? () => startUnitQuiz(context, unit)
-                        : () => ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(content: Text('Complete Unit ${unit - 1} to unlock Unit $unit.')),
-                          ),
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Stars extends StatelessWidget {
-  const _Stars({required this.stars});
-  final int stars;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [
-      for (var i = 0; i < 3; i++)
-        Icon(
-          Icons.star_rounded,
-          size: 24,
-          color: i < stars ? const Color(0xFFF2B93B) : AppColors.line,
-        ),
-    ],
-  );
-}
-
-class _Dots extends StatelessWidget {
-  const _Dots({required this.count, required this.index});
-  final int count;
-  final int index;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.center,
-    children: [
-      for (var i = 0; i < count; i++)
-        AnimatedContainer(
-          duration: const Duration(milliseconds: 220),
-          margin: const EdgeInsets.symmetric(horizontal: 2.5),
-          width: i == index ? 18 : 6,
-          height: 6,
-          decoration: BoxDecoration(
-            color: i == index ? AppColors.goldDeep : AppColors.line,
-            borderRadius: BorderRadius.circular(3),
-          ),
-        ),
-    ],
-  );
 }
 
 /// "Daily Voice Mission": a random unit's voice note each day; listening to

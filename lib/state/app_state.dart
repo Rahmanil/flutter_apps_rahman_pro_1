@@ -37,7 +37,33 @@ enum Character {
   final String avatar;
 }
 
-enum PowerCard { fiftyFifty, extraTime, hint }
+/// Kad Kuasa. Each one works on every question type, in Timed and Untimed
+/// mode alike; a learner may play one card per question.
+enum PowerCard {
+  /// Removes two wrong options.
+  fiftyFifty('50:50', '50:50'),
+
+  /// A wrong first pick is crossed out instead of costing a heart, and the
+  /// learner picks again.
+  secondChance('2nd Try', 'Second Chance'),
+
+  /// Swaps the question for a fresh one (or drops it from the score).
+  skip('Skip', 'Skip');
+
+  const PowerCard(this.short, this.label);
+
+  /// Fits on the in-quiz card button.
+  final String short;
+  final String label;
+
+  /// Reads a saved card name, mapping the retired cards (+10s, Hint) onto
+  /// their replacements so saved counts carry over.
+  static PowerCard? fromSaved(String name) => switch (name) {
+    'extraTime' => secondChance,
+    'hint' => skip,
+    _ => values.where((c) => c.name == name).firstOrNull,
+  };
+}
 
 class UnitProgress {
   UnitProgress({this.stars = 0, this.bestAccuracy = 0, this.attempts = 0});
@@ -205,8 +231,8 @@ class AppState extends ChangeNotifier {
   DateTime _heartsAt = DateTime.now();
   final Map<PowerCard, int> powerCards = {
     PowerCard.fiftyFifty: 1,
-    PowerCard.extraTime: 1,
-    PowerCard.hint: 1,
+    PowerCard.secondChance: 1,
+    PowerCard.skip: 1,
   };
   final Map<int, UnitProgress> units = {};
   final Set<String> activeDays = {};
@@ -226,6 +252,10 @@ class AppState extends ChangeNotifier {
   // ---- settings ----
   bool soundOn = true;
   double narrationRate = 0.5;
+
+  /// Last challenge mode picked: true for Timed (countdown per question),
+  /// false for Untimed (self-paced).
+  bool timedMode = true;
 
   // ------------------------------------------------------------ helpers ---
   DateTime get now => _clock();
@@ -576,6 +606,11 @@ class AppState extends ChangeNotifier {
     _save();
   }
 
+  void setTimedMode(bool timed) {
+    timedMode = timed;
+    _save();
+  }
+
   void setNarrationRate(double r) {
     narrationRate = r;
     _save();
@@ -590,8 +625,8 @@ class AppState extends ChangeNotifier {
     _heartsAt = now;
     powerCards
       ..[PowerCard.fiftyFifty] = 1
-      ..[PowerCard.extraTime] = 1
-      ..[PowerCard.hint] = 1;
+      ..[PowerCard.secondChance] = 1
+      ..[PowerCard.skip] = 1;
     units.clear();
     activeDays.clear();
     bookmarks.clear();
@@ -679,6 +714,7 @@ class AppState extends ChangeNotifier {
     'posts': [for (final p in posts) p.toJson()],
     'soundOn': soundOn,
     'narrationRate': narrationRate,
+    'timedMode': timedMode,
   };
 
   void _load() {
@@ -700,10 +736,16 @@ class AppState extends ChangeNotifier {
       totalAnswered = j['totalAnswered'] as int? ?? 0;
       _hearts = j['hearts'] as int? ?? maxHearts;
       _heartsAt = DateTime.tryParse(j['heartsAt'] as String? ?? '') ?? now;
-      (j['powerCards'] as Map<String, dynamic>? ?? {}).forEach((k, v) {
-        final card = PowerCard.values.asNameMap()[k];
-        if (card != null) powerCards[card] = v as int;
-      });
+      final savedCards = j['powerCards'] as Map<String, dynamic>?;
+      if (savedCards != null) {
+        for (final c in PowerCard.values) {
+          powerCards[c] = 0;
+        }
+        savedCards.forEach((k, v) {
+          final card = PowerCard.fromSaved(k);
+          if (card != null) powerCards[card] = powerCards[card]! + (v as int);
+        });
+      }
       (j['units'] as Map<String, dynamic>? ?? {}).forEach((k, v) {
         units[int.parse(k)] = UnitProgress.fromJson(v as Map<String, dynamic>);
       });
@@ -725,6 +767,7 @@ class AppState extends ChangeNotifier {
       ]);
       soundOn = j['soundOn'] as bool? ?? true;
       narrationRate = (j['narrationRate'] as num?)?.toDouble() ?? 0.5;
+      timedMode = j['timedMode'] as bool? ?? true;
     } catch (e) {
       debugPrint('OrienQuest: could not read saved progress ($e)');
     }

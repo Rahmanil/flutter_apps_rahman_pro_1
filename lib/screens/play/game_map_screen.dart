@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../models/content.dart';
 import '../../state/app_scope.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/app_logo.dart';
 import '../../widgets/common.dart';
 import 'quiz_launcher.dart';
 
@@ -59,14 +60,14 @@ class _GameMapScreenState extends State<GameMapScreen>
                             icon: const Icon(Icons.arrow_back_ios_new_rounded,
                                 color: AppColors.goldLight),
                           ),
-                          Image.asset('assets/images/logo.png', height: 50),
+                          const AppLogo(),
                           const SizedBox(width: 8),
                           const Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'ORIENTALISM QUEST',
+                                  'LEARNING PATH',
                                   style: TextStyle(
                                     fontFamily: AppText.serif,
                                     color: AppColors.goldLight,
@@ -75,7 +76,7 @@ class _GameMapScreenState extends State<GameMapScreen>
                                   ),
                                 ),
                                 Text(
-                                  'Orientalism Subject Education',
+                                  'Orientalism Quest · Units 1–15',
                                   style: TextStyle(color: AppColors.goldLight, fontSize: 12.5),
                                 ),
                               ],
@@ -153,6 +154,21 @@ class _GameMapScreenState extends State<GameMapScreen>
                             fontSize: 14.5,
                           ),
                         ),
+                        const SizedBox(height: 6),
+                        Row(
+                          children: [
+                            Icon(Icons.quiz_outlined, size: 17,
+                                color: AppColors.goldLight.withValues(alpha: 0.8)),
+                            const SizedBox(width: 4),
+                            Text(
+                              '${AppScope.contentOf(context).questionsForUnit(_selected).length} questions',
+                              style: TextStyle(
+                                color: AppColors.goldLight.withValues(alpha: 0.8),
+                                fontSize: 13,
+                              ),
+                            ),
+                          ],
+                        ),
                         const SizedBox(height: 12),
                         TactileButton(
                           key: const ValueKey('enter-level'),
@@ -187,8 +203,8 @@ class _GameMapScreenState extends State<GameMapScreen>
             SizedBox(height: 12),
             _GuideLine(Icons.route_rounded, 'Each level is one unit of the syllabus. Finish a unit with 60% or more to unlock the next.'),
             _GuideLine(Icons.favorite_rounded, 'You have 5 hearts. A wrong answer costs one; they refill over time or through a practice round.'),
-            _GuideLine(Icons.timer_rounded, 'Each question has a timer. Running out of time counts as a wrong answer.'),
-            _GuideLine(Icons.style_rounded, 'Kad Kuasa (Power Cards): 50:50 removes two wrong options, +10s adds time, Hint shows a line from the notes.'),
+            _GuideLine(Icons.timer_rounded, 'Pick Timed or Untimed before each level. In Timed mode, longer questions get more time, and running out of time counts as a wrong answer. Untimed mode lets you take as long as you need.'),
+            _GuideLine(Icons.style_rounded, 'Kad Kuasa (Power Cards), one per question: 50:50 removes two wrong options, Second Chance lets you try again after a wrong pick without losing a heart, and Skip swaps in a fresh question.'),
             _GuideLine(Icons.star_rounded, 'Stars: 1 for passing, 2 for 80%+, 3 for a perfect score. Earn XP for every correct answer.'),
           ],
         ),
